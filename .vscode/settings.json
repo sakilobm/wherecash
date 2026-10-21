@@ -26,5 +26,6 @@
         "statusBar.debuggingForeground": "#e7e7e7"
     },
     "peacock.color": "#7f13e6",
-    "java.configuration.updateBuildConfiguration": "automatic"
+    "java.configuration.updateBuildConfiguration": "automatic",
+    "java.compile.nullAnalysis.mode": "automatic"
 }
