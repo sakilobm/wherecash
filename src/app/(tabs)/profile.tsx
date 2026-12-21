@@ -162,10 +162,11 @@ export default function ProfileScreen() {
         </SectionCard>
 
         <SectionCard title="Support" delay={320} accentColor={colors.brand.accent}>
-          <SettingRow animDelay={0} icon="help-circle-outline" iconColor={colors.brand.accent} label="Help & Support" subtitle="FAQs and contact" onPress={sheets.help.open} />
-          <SettingRow animDelay={40} icon="compass-outline" iconColor={colors.brand.primary} label="Interactive Guides" subtitle="Replay screen walkthroughs" onPress={sheets.guides.open} />
-          <SettingRow animDelay={80} icon="star-outline" iconColor={colors.status.warning} label="Rate WhereCash" subtitle="Share your feedback" onPress={confirms.rate.show} />
-          <SettingRow animDelay={120} icon="information-circle-outline" iconColor={colors.text.tertiary} label="About" subtitle={`v${appVersion} · Build ${buildNumber}`} onPress={() => toast.info(`WhereCash v${appVersion} — Built with Expo & React Native`)} isLast />
+          <SettingRow animDelay={0} icon="help-circle-outline" iconColor={colors.brand.accent} label="Help & Support" subtitle="FAQs and contact support" onPress={() => router.push('/support')} />
+          <SettingRow animDelay={40} icon="chatbubble-ellipses-outline" iconColor={colors.status.income} label="Send Feedback" subtitle="Share ideas or report a bug" onPress={() => router.push('/feedback')} />
+          <SettingRow animDelay={60} icon="compass-outline" iconColor={colors.brand.primary} label="Interactive Guides" subtitle="Replay screen walkthroughs" onPress={sheets.guides.open} />
+          <SettingRow animDelay={80} icon="star-outline" iconColor={colors.status.warning} label="Rate WhereCash" subtitle="Share your rating & review" onPress={() => router.push('/rate')} />
+          <SettingRow animDelay={120} icon="information-circle-outline" iconColor={colors.text.tertiary} label="About" subtitle={`v${appVersion} · Build ${buildNumber}`} onPress={() => router.push('/about')} isLast />
         </SectionCard>
 
         <Animated.View style={useEntrance(400)}>

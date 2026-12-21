@@ -59,7 +59,7 @@ export function HelpSheet() {
       })}
 
       <Pressable
-        onPress={() => toast.info('Email us at support@wherecash.app')}
+        onPress={() => toast.info('Email us at b.sakilobm@gmail.com')}
         style={[s.contact, { backgroundColor: colors.brand.primary + '14' }]}
       >
         <Ionicons name="mail-outline" size={16} color={colors.brand.primary} />
