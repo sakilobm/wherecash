@@ -1,9 +1,8 @@
 /**
  * @file support.tsx
  * @architecture Presentation Layer — Lean View Shell
- * @description Help & FAQ Center screen with live search, quick action cards
- *   (Contact support & Report a problem), horizontal category chips, and
- *   animated accordion FAQ articles.
+ * @description Help & FAQ Center screen with live search, quick action cards,
+ *   edge-to-edge category filter chips, and animated accordion FAQ articles.
  * @associatedFiles src/features/support/hooks/useSupportScreen.ts
  */
 
@@ -17,12 +16,13 @@ import { SupportScreenHeader } from '@components/support/SupportScreenHeader';
 import { SupportHeroBadge } from '@components/support/SupportHeroBadge';
 import { FaqAccordionCard } from '@components/support/FaqAccordionCard';
 import { useSupportScreen } from '@features/support/hooks/useSupportScreen';
-import { Spacing, Radius } from '@constants/index';
+import { Spacing, Radius, FontFamily } from '@constants/index';
 
 export default function SupportScreen() {
   const { colors, isDark } = useTheme();
   const { data, state, handlers } = useSupportScreen();
   const accent = isDark ? colors.brand.secondary : colors.brand.accent;
+  const cardBg = isDark ? colors.background.tertiary : colors.surface.sheet;
 
   return (
     <SafeAreaView style={[s.safe, { backgroundColor: colors.background.primary }]} edges={['top', 'bottom']}>
@@ -45,12 +45,13 @@ export default function SupportScreen() {
           style={[
             s.searchBox,
             {
-              backgroundColor: colors.surface.sheet,
-              borderColor: isDark ? 'rgba(255,255,255,0.09)' : 'rgba(15,23,42,0.08)',
+              backgroundColor: cardBg,
+              borderColor: isDark ? 'rgba(255,255,255,0.09)' : 'rgba(15,23,42,0.07)',
+              shadowColor: colors.black,
             },
           ]}
         >
-          <Ionicons name="search-outline" size={18} color={colors.text.tertiary} />
+          <Ionicons name="search-outline" size={19} color={colors.text.tertiary} />
           <TextInput
             value={state.searchQuery}
             onChangeText={handlers.setSearchQuery}
@@ -78,27 +79,33 @@ export default function SupportScreen() {
               style={({ pressed }) => [
                 s.actionCard,
                 {
-                  backgroundColor: colors.surface.sheet,
+                  backgroundColor: cardBg,
                   borderColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(15,23,42,0.06)',
-                  opacity: pressed ? 0.85 : 1,
+                  shadowColor: colors.black,
+                  opacity: pressed ? 0.86 : 1,
                 },
               ]}
             >
-              <View style={[s.actionIcon, { backgroundColor: action.color + (isDark ? '20' : '14') }]}>
+              <View style={[s.actionIcon, { backgroundColor: action.color + (isDark ? '22' : '14') }]}>
                 <Ionicons name={action.icon} size={20} color={action.color} />
               </View>
               <AppText variant="labelLG" color={colors.text.primary} style={s.actionTitle}>
                 {action.title}
               </AppText>
-              <AppText variant="caption" color={colors.text.secondary}>
+              <AppText variant="caption" color={colors.text.secondary} style={s.actionSub}>
                 {action.sub}
               </AppText>
             </Pressable>
           ))}
         </View>
 
-        {/* ── Category Filter Chips ── */}
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.chipsRow}>
+        {/* ── Edge-to-Edge Category Filter Chips ── */}
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          style={s.chipsScroll}
+          contentContainerStyle={s.chipsRow}
+        >
           {data.categories.map((cat) => {
             const active = state.selectedCategory === cat;
             return (
@@ -108,14 +115,18 @@ export default function SupportScreen() {
                 style={[
                   s.chip,
                   {
-                    backgroundColor: active ? accent + (isDark ? '28' : '18') : colors.surface.sheet,
+                    backgroundColor: active ? accent + (isDark ? '28' : '16') : cardBg,
                     borderColor: active ? accent + '60' : isDark ? 'rgba(255,255,255,0.08)' : 'rgba(15,23,42,0.07)',
                   },
                 ]}
               >
                 <AppText
                   variant="labelSM"
-                  style={{ color: active ? accent : colors.text.secondary, fontWeight: active ? '700' : '500', fontSize: 13 }}
+                  style={{
+                    color: active ? accent : colors.text.secondary,
+                    fontFamily: active ? FontFamily.semiBold : FontFamily.medium,
+                    fontSize: 13,
+                  }}
                 >
                   {cat}
                 </AppText>
@@ -129,7 +140,7 @@ export default function SupportScreen() {
           <AppText variant="labelLG" color={colors.text.primary} style={s.faqTitle}>
             Frequently asked questions
           </AppText>
-          <AppText variant="caption" color={colors.text.tertiary}>
+          <AppText variant="caption" color={colors.text.tertiary} style={s.faqCount}>
             {data.totalCount} {data.totalCount === 1 ? 'article' : 'articles'}
           </AppText>
         </View>
@@ -147,9 +158,11 @@ export default function SupportScreen() {
             ))}
           </View>
         ) : (
-          <View style={[s.emptyCard, { backgroundColor: colors.surface.sheet, borderColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(15,23,42,0.06)' }]}>
+          <View style={[s.emptyCard, { backgroundColor: cardBg, borderColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(15,23,42,0.06)' }]}>
             <Ionicons name="search-outline" size={26} color={colors.text.tertiary} />
-            <AppText variant="labelMD" color={colors.text.primary}>No matching articles</AppText>
+            <AppText variant="labelMD" color={colors.text.primary} style={{ fontFamily: FontFamily.semiBold }}>
+              No matching articles
+            </AppText>
             <AppText variant="caption" color={colors.text.secondary} align="center">
               Try a different keyword or email our support team directly.
             </AppText>
@@ -158,11 +171,11 @@ export default function SupportScreen() {
 
         {/* ── Footer Contact ── */}
         <View style={s.footer}>
-          <AppText variant="caption" color={colors.text.secondary}>
+          <AppText variant="caption" color={colors.text.secondary} style={s.footerLabel}>
             Still need help? Email us at
           </AppText>
-          <Pressable onPress={handlers.contactSupport} style={({ pressed }) => [s.emailLink, { opacity: pressed ? 0.65 : 1 }]}>
-            <AppText variant="labelMD" style={{ color: accent, fontWeight: '600' }}>
+          <Pressable onPress={handlers.contactSupport} style={({ pressed }) => [s.emailLink, { opacity: pressed ? 0.6 : 1 }]}>
+            <AppText variant="labelMD" style={{ color: accent, fontFamily: FontFamily.semiBold }}>
               {data.supportEmail}
             </AppText>
             <Ionicons name="open-outline" size={14} color={accent} />
@@ -175,7 +188,7 @@ export default function SupportScreen() {
 
 const s = StyleSheet.create({
   safe: { flex: 1 },
-  scroll: { paddingHorizontal: Spacing['5'], paddingBottom: Spacing['10'], gap: Spacing['4'] },
+  scroll: { paddingHorizontal: Spacing['5'], paddingBottom: Spacing['10'] },
   searchBox: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -183,33 +196,48 @@ const s = StyleSheet.create({
     borderRadius: Radius.lg,
     borderWidth: 1,
     paddingHorizontal: Spacing['4'],
-    height: 50,
+    height: 52,
+    marginTop: Spacing['4'],
+    marginBottom: Spacing['4'],
+    ...Platform.select({
+      ios: { shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.04, shadowRadius: 8 },
+      android: { elevation: 1 },
+    }),
   },
-  searchInput: { flex: 1, fontSize: 15, paddingVertical: 0 },
-  actionRow: { flexDirection: 'row', gap: Spacing['3'] },
+  searchInput: { flex: 1, fontFamily: FontFamily.regular, fontSize: 15, paddingVertical: 0 },
+  actionRow: { flexDirection: 'row', gap: Spacing['3'], marginBottom: Spacing['5'] },
   actionCard: {
     flex: 1,
     borderRadius: Radius.xl,
     borderWidth: 1,
     padding: Spacing['4'],
     ...Platform.select({
-      ios: { shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.05, shadowRadius: 10 },
+      ios: { shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.05, shadowRadius: 10 },
       android: { elevation: 2 },
     }),
   },
   actionIcon: {
     width: 40,
     height: 40,
-    borderRadius: Radius.md,
+    borderRadius: Radius.md - 2,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: Spacing['3'],
   },
-  actionTitle: { fontWeight: '700', fontSize: 14.5, marginBottom: 2 },
-  chipsRow: { gap: Spacing['2'], paddingVertical: 2 },
+  actionTitle: { fontFamily: FontFamily.semiBold, fontSize: 14.5, lineHeight: 20, marginBottom: 2 },
+  actionSub: { fontFamily: FontFamily.regular, fontSize: 12 },
+  chipsScroll: { marginHorizontal: -Spacing['5'], marginBottom: Spacing['5'] },
+  chipsRow: { paddingHorizontal: Spacing['5'], gap: Spacing['2'] },
   chip: { paddingHorizontal: Spacing['4'], paddingVertical: 9, borderRadius: Radius.full, borderWidth: 1 },
-  faqHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: Spacing['1'] },
-  faqTitle: { fontWeight: '700', fontSize: 16 },
+  faqHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: Spacing['3'],
+    paddingHorizontal: 2,
+  },
+  faqTitle: { fontFamily: FontFamily.bold, fontSize: 16, lineHeight: 22 },
+  faqCount: { fontFamily: FontFamily.medium, fontSize: 12 },
   faqList: { gap: Spacing['2'] + 2 },
   emptyCard: {
     borderRadius: Radius.xl,
@@ -218,6 +246,7 @@ const s = StyleSheet.create({
     alignItems: 'center',
     gap: Spacing['2'],
   },
-  footer: { alignItems: 'center', gap: 6, marginTop: Spacing['3'] },
+  footer: { alignItems: 'center', gap: 5, marginTop: Spacing['7'] },
+  footerLabel: { fontFamily: FontFamily.regular, fontSize: 12.5 },
   emailLink: { flexDirection: 'row', alignItems: 'center', gap: 5 },
 });

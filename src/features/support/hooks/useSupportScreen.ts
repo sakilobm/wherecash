@@ -80,16 +80,18 @@ export function useSupportScreen(): UseSupportScreenContract {
   const contactSupport = useCallback(async () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     const url = buildMailtoUrl({
-      subject: `[WhereCash Support] Need help`,
-      body: `\n\n${getDeviceDiagnosticsSummary()}`,
+      subject: 'Support Request - WhereCash App',
+      body: [
+        'Hi WhereCash Team,',
+        '',
+        'I need support with the WhereCash app. Here are the details:',
+        '',
+        '',
+        getDeviceDiagnosticsSummary(),
+      ].join('\n'),
     });
     try {
-      const supported = await Linking.canOpenURL(url);
-      if (supported) {
-        await Linking.openURL(url);
-      } else {
-        toast.info(`Email us at ${SUPPORT_CONFIG.email}`);
-      }
+      await Linking.openURL(url);
     } catch {
       toast.info(`Email us at ${SUPPORT_CONFIG.email}`);
     }

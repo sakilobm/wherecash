@@ -9,7 +9,7 @@ import React, { memo } from 'react';
 import { View, StyleSheet, ScrollView } from 'react-native';
 import { AppText } from '@components/AppText';
 import { useTheme } from '@hooks/useTheme';
-import { Spacing, Radius } from '@constants/index';
+import { Spacing, Radius, FontFamily } from '@constants/index';
 import type { LicenseEntry } from '@features/support/data/aboutData';
 
 interface LicensesSheetProps {
@@ -41,7 +41,7 @@ export const LicensesSheet = memo(function LicensesSheet({
               borderBottomWidth: StyleSheet.hairlineWidth,
               borderBottomColor: isDark
                 ? 'rgba(255,255,255,0.08)'
-                : 'rgba(0,0,0,0.06)',
+                : 'rgba(15,23,42,0.06)',
             },
           ]}
         >
@@ -57,8 +57,8 @@ export const LicensesSheet = memo(function LicensesSheet({
                 s.badge,
                 {
                   backgroundColor: isDark
-                    ? 'rgba(108,99,255,0.18)'
-                    : 'rgba(108,99,255,0.10)',
+                    ? 'rgba(108,99,255,0.2)'
+                    : 'rgba(108,99,255,0.1)',
                 },
               ]}
             >
@@ -66,8 +66,8 @@ export const LicensesSheet = memo(function LicensesSheet({
                 variant="caption"
                 style={{
                   color: isDark ? colors.brand.secondary : colors.brand.accent,
+                  fontFamily: FontFamily.semiBold,
                   fontSize: 10.5,
-                  fontWeight: '700',
                 }}
               >
                 {lib.license}
@@ -95,9 +95,9 @@ const s = StyleSheet.create({
     justifyContent: 'space-between',
     gap: Spacing['2'],
   },
-  name: { fontWeight: '600', flex: 1 },
+  name: { fontFamily: FontFamily.semiBold, flex: 1 },
   badge: {
-    paddingHorizontal: 8,
+    paddingHorizontal: 9,
     paddingVertical: 3,
     borderRadius: Radius.full,
   },

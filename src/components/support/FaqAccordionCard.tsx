@@ -1,8 +1,8 @@
 /**
  * @file FaqAccordionCard.tsx
  * @architecture Presentation Layer — Atomic UI Widget
- * @description Expandable FAQ accordion card with Reanimated UI-thread chevron
- *   rotation, subtle icon badge, and tactile press feedback.
+ * @description Expandable FAQ accordion card with crisp Poppins typography,
+ *   Reanimated UI-thread chevron rotation, and subtle card elevation.
  */
 
 import React, { memo, useEffect } from 'react';
@@ -16,7 +16,7 @@ import Animated, {
 import { Ionicons } from '@expo/vector-icons';
 import { AppText } from '@components/AppText';
 import { useTheme } from '@hooks/useTheme';
-import { Spacing, Radius } from '@constants/index';
+import { Spacing, Radius, FontFamily } from '@constants/index';
 import type { FaqItem } from '@features/support/data/faqData';
 
 interface FaqAccordionCardProps {
@@ -42,6 +42,7 @@ export const FaqAccordionCard = memo(function FaqAccordionCard({
   }));
 
   const iconTint = isDark ? colors.brand.secondary : colors.brand.accent;
+  const cardBg = isDark ? colors.background.tertiary : colors.surface.sheet;
 
   return (
     <Pressable
@@ -51,9 +52,9 @@ export const FaqAccordionCard = memo(function FaqAccordionCard({
       style={({ pressed }) => [
         s.card,
         {
-          backgroundColor: colors.surface.sheet,
+          backgroundColor: cardBg,
           borderColor: isExpanded
-            ? iconTint + (isDark ? '45' : '38')
+            ? iconTint + (isDark ? '55' : '40')
             : isDark
               ? 'rgba(255,255,255,0.07)'
               : 'rgba(15,23,42,0.06)',
@@ -67,7 +68,9 @@ export const FaqAccordionCard = memo(function FaqAccordionCard({
           style={[
             s.iconBox,
             {
-              backgroundColor: iconTint + (isDark ? '1C' : '12'),
+              backgroundColor: isExpanded
+                ? iconTint + (isDark ? '2C' : '1C')
+                : iconTint + (isDark ? '18' : '10'),
             },
           ]}
         >
@@ -79,12 +82,26 @@ export const FaqAccordionCard = memo(function FaqAccordionCard({
         </AppText>
 
         <Animated.View style={[s.chevron, chevronStyle]}>
-          <Ionicons name="chevron-down" size={17} color={colors.text.tertiary} />
+          <Ionicons
+            name="chevron-down"
+            size={18}
+            color={isExpanded ? iconTint : colors.text.tertiary}
+          />
         </Animated.View>
       </View>
 
       {isExpanded && (
-        <Animated.View entering={FadeIn.duration(200)} style={s.answerWrap}>
+        <Animated.View
+          entering={FadeIn.duration(180)}
+          style={[
+            s.answerWrap,
+            {
+              borderTopColor: isDark
+                ? 'rgba(255,255,255,0.06)'
+                : 'rgba(15,23,42,0.05)',
+            },
+          ]}
+        >
           <AppText variant="bodySM" color={colors.text.secondary} style={s.answer}>
             {item.answer}
           </AppText>
@@ -96,7 +113,7 @@ export const FaqAccordionCard = memo(function FaqAccordionCard({
 
 const s = StyleSheet.create({
   card: {
-    borderRadius: Radius.xl,
+    borderRadius: Radius.lg + 2,
     borderWidth: 1,
     paddingHorizontal: Spacing['4'],
     paddingVertical: Spacing['3'] + 2,
@@ -113,27 +130,31 @@ const s = StyleSheet.create({
   iconBox: {
     width: 38,
     height: 38,
-    borderRadius: Radius.md,
+    borderRadius: Radius.md - 2,
     alignItems: 'center',
     justifyContent: 'center',
     flexShrink: 0,
   },
   question: {
     flex: 1,
-    fontWeight: '600',
+    fontFamily: FontFamily.medium,
     fontSize: 14,
     lineHeight: 20,
   },
   chevron: {
-    padding: 2,
+    width: 24,
+    height: 24,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   answerWrap: {
     marginTop: Spacing['3'],
-    paddingLeft: 50,
-    paddingRight: Spacing['2'],
+    paddingTop: Spacing['3'],
+    borderTopWidth: StyleSheet.hairlineWidth,
   },
   answer: {
+    fontFamily: FontFamily.regular,
     fontSize: 13.5,
-    lineHeight: 20,
+    lineHeight: 21,
   },
 });

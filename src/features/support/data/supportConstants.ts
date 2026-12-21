@@ -6,13 +6,15 @@
  */
 
 import Constants from 'expo-constants';
-import { Platform } from 'react-native';
+import { Linking, Platform } from 'react-native';
 
 export const SUPPORT_CONFIG = {
   email: 'b.sakilobm@gmail.com',
   websiteUrl: 'https://wherecash.app',
   privacyUrl: 'https://wherecash.app/privacy',
   termsUrl: 'https://wherecash.app/terms',
+  /** Always target the live Google Play package (even when running a dev build). */
+  playStorePackage: 'com.wherecash.app',
   androidPackage: Constants.expoConfig?.android?.package ?? 'com.wherecash.app',
   appName: Constants.expoConfig?.name ?? 'WhereCash',
   tagline: 'Every penny, accounted for.',
@@ -28,7 +30,27 @@ export function getAppVersionMeta() {
 }
 
 export function getPlayStoreUrl(): string {
-  return `https://play.google.com/store/apps/details?id=${SUPPORT_CONFIG.androidPackage}`;
+  return `https://play.google.com/store/apps/details?id=${SUPPORT_CONFIG.playStorePackage}`;
+}
+
+export function getPlayStoreMarketUrl(): string {
+  return `market://details?id=${SUPPORT_CONFIG.playStorePackage}`;
+}
+
+/**
+ * Opens the Google Play Store app directly via `market://`, falling back to
+ * the HTTPS Play Store URL if the Play Store app isn't available.
+ */
+export async function openPlayStoreListing(): Promise<void> {
+  if (Platform.OS === 'android') {
+    try {
+      await Linking.openURL(getPlayStoreMarketUrl());
+      return;
+    } catch {
+      // Fall through to HTTPS Play Store link
+    }
+  }
+  await Linking.openURL(getPlayStoreUrl());
 }
 
 export function buildMailtoUrl(params: {

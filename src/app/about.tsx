@@ -1,9 +1,9 @@
 /**
  * @file about.tsx
  * @architecture Presentation Layer — Lean View Shell
- * @description About WhereCash screen. Inspired by a crisp editorial layout:
- *   centered brand hero with version pill, 2×2 SVG feature highlight grid,
- *   grouped Connect actions card, open-source licenses sheet, and footer links.
+ * @description About WhereCash screen with clean brand hero, version pill,
+ *   2×2 open-canvas SVG feature grid, sleek Connect card, licenses sheet,
+ *   and footer legal links.
  * @associatedFiles src/features/support/hooks/useAboutScreen.ts
  */
 
@@ -16,18 +16,19 @@ import { AppText } from '@components/AppText';
 import { useTheme } from '@hooks/useTheme';
 import { SupportScreenHeader } from '@components/support/SupportScreenHeader';
 import { FeatureHighlightCard } from '@components/support/FeatureHighlightCard';
+import { ConnectRow } from '@components/support/ConnectRow';
 import { LicensesSheet } from '@components/support/LicensesSheet';
+import { RateWhereCashModal } from '@components/support/RateWhereCashModal';
 import { ProfileBottomSheet } from '@components/profile/ProfileBottomSheet';
-import { SettingRow } from '@components/profile/SettingRow';
 import { useAboutScreen } from '@features/support/hooks/useAboutScreen';
-import { Spacing, Radius } from '@constants/index';
+import { Spacing, Radius, FontFamily } from '@constants/index';
 
 const APP_ICON = require('../../assets/app-icon/Icon-512x512.png');
 
 export default function AboutScreen() {
   const { colors, isDark } = useTheme();
   const { data, sheets, handlers } = useAboutScreen();
-  const neutralIcon = isDark ? colors.text.secondary : colors.text.primary;
+  const cardBg = isDark ? colors.background.tertiary : colors.surface.sheet;
 
   return (
     <SafeAreaView style={[s.safe, { backgroundColor: colors.background.primary }]} edges={['top', 'bottom']}>
@@ -35,7 +36,7 @@ export default function AboutScreen() {
 
       <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false}>
         {/* ── Brand Hero ── */}
-        <Animated.View entering={FadeInDown.duration(380).springify().damping(22)} style={s.hero}>
+        <Animated.View entering={FadeInDown.duration(360).springify().damping(22)} style={s.hero}>
           <View
             style={[
               s.iconFrame,
@@ -57,8 +58,8 @@ export default function AboutScreen() {
             style={[
               s.versionPill,
               {
-                backgroundColor: isDark ? 'rgba(255,255,255,0.07)' : 'rgba(15,23,42,0.05)',
-                borderColor: isDark ? 'rgba(255,255,255,0.10)' : 'rgba(15,23,42,0.07)',
+                backgroundColor: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(15,23,42,0.045)',
+                borderColor: isDark ? 'rgba(255,255,255,0.09)' : 'rgba(15,23,42,0.06)',
               },
             ]}
           >
@@ -81,7 +82,7 @@ export default function AboutScreen() {
         </View>
 
         {/* ── Connect Section ── */}
-        <Animated.View entering={FadeInDown.delay(240).duration(380)} style={s.connectSection}>
+        <Animated.View entering={FadeInDown.delay(220).duration(360)} style={s.connectSection}>
           <AppText variant="labelLG" color={colors.text.primary} style={s.sectionTitle}>
             Connect
           </AppText>
@@ -89,16 +90,17 @@ export default function AboutScreen() {
             style={[
               s.connectCard,
               {
-                backgroundColor: colors.surface.sheet,
+                backgroundColor: cardBg,
                 borderColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(15,23,42,0.06)',
+                shadowColor: colors.black,
               },
             ]}
           >
-            <SettingRow icon="star-outline" iconColor={colors.status.warning} label="Rate WhereCash" onPress={handlers.openRate} />
-            <SettingRow icon="share-outline" iconColor={isDark ? colors.brand.secondary : colors.brand.accent} label="Share with friends" onPress={handlers.shareApp} />
-            <SettingRow icon="mail-outline" iconColor={colors.status.income} label="Send feedback" onPress={handlers.openFeedback} />
-            <SettingRow icon="help-circle-outline" iconColor={colors.status.info} label="Help & FAQ Center" onPress={handlers.openSupport} />
-            <SettingRow icon="code-slash-outline" iconColor={neutralIcon} label="Open source licenses" onPress={sheets.licenses.open} isLast />
+            <ConnectRow icon="star-outline" label="Rate WhereCash" onPress={handlers.openRate} />
+            <ConnectRow icon="share-outline" label="Share with friends" onPress={handlers.shareApp} />
+            <ConnectRow icon="mail-outline" label="Send feedback" onPress={handlers.openFeedback} />
+            <ConnectRow icon="help-circle-outline" label="Help & FAQ Center" onPress={handlers.openSupport} />
+            <ConnectRow icon="code-slash-outline" label="Open source licenses" onPress={sheets.licenses.open} isLast />
           </View>
         </Animated.View>
 
@@ -113,12 +115,12 @@ export default function AboutScreen() {
               key={link.label}
               onPress={link.onPress}
               hitSlop={8}
-              style={({ pressed }) => [s.footerLink, { opacity: pressed ? 0.6 : 1 }]}
+              style={({ pressed }) => [s.footerLink, { opacity: pressed ? 0.55 : 1 }]}
             >
               <AppText variant="caption" color={colors.text.secondary} style={s.footerText}>
                 {link.label}
               </AppText>
-              <Ionicons name="arrow-up-outline" size={12} color={colors.text.tertiary} style={s.extIcon} />
+              <Ionicons name="open-outline" size={12} color={colors.text.tertiary} />
             </Pressable>
           ))}
         </View>
@@ -127,40 +129,42 @@ export default function AboutScreen() {
       <ProfileBottomSheet visible={sheets.licenses.isOpen} onClose={sheets.licenses.close} title="Open Source Licenses">
         <LicensesSheet licenses={data.licenses} />
       </ProfileBottomSheet>
+
+      <RateWhereCashModal visible={sheets.rate.isOpen} onClose={sheets.rate.close} />
     </SafeAreaView>
   );
 }
 
 const s = StyleSheet.create({
   safe: { flex: 1 },
-  scroll: { paddingHorizontal: Spacing['5'], paddingBottom: Spacing['8'], gap: Spacing['5'] },
-  hero: { alignItems: 'center', paddingTop: Spacing['2'], paddingBottom: Spacing['1'] },
+  scroll: { paddingHorizontal: Spacing['5'], paddingBottom: Spacing['8'] },
+  hero: { alignItems: 'center', paddingTop: Spacing['2'], paddingBottom: Spacing['6'] },
   iconFrame: {
-    width: 84,
-    height: 84,
-    borderRadius: 24,
+    width: 82,
+    height: 82,
+    borderRadius: 23,
     overflow: 'hidden',
     borderWidth: 1,
-    marginBottom: Spacing['3'],
+    marginBottom: Spacing['3'] + 2,
     ...Platform.select({
-      ios: { shadowOffset: { width: 0, height: 10 }, shadowOpacity: 0.25, shadowRadius: 18 },
+      ios: { shadowOffset: { width: 0, height: 10 }, shadowOpacity: 0.22, shadowRadius: 18 },
       android: { elevation: 8 },
     }),
   },
   iconImg: { width: '100%', height: '100%' },
-  appName: { fontWeight: '800', letterSpacing: -0.5 },
-  tagline: { marginTop: 4, marginBottom: Spacing['3'] },
+  appName: { fontFamily: FontFamily.bold, fontSize: 22, lineHeight: 28, letterSpacing: -0.4 },
+  tagline: { fontFamily: FontFamily.regular, fontSize: 13.5, marginTop: 3, marginBottom: Spacing['3'] },
   versionPill: {
     paddingHorizontal: Spacing['3'] + 2,
-    paddingVertical: 6,
+    paddingVertical: 5,
     borderRadius: Radius.full,
     borderWidth: 1,
   },
-  versionText: { fontSize: 12, fontWeight: '600' },
-  grid: { gap: Spacing['3'] },
+  versionText: { fontFamily: FontFamily.medium, fontSize: 12 },
+  grid: { gap: Spacing['3'], marginBottom: Spacing['6'] },
   gridRow: { flexDirection: 'row', gap: Spacing['3'] },
-  connectSection: { gap: Spacing['2'] + 2 },
-  sectionTitle: { fontWeight: '700', fontSize: 16, paddingHorizontal: 2 },
+  connectSection: { gap: Spacing['2'] + 2, marginBottom: Spacing['6'] },
+  sectionTitle: { fontFamily: FontFamily.bold, fontSize: 16, lineHeight: 22, paddingHorizontal: 2 },
   connectCard: {
     borderRadius: Radius.xl,
     borderWidth: 1,
@@ -175,9 +179,7 @@ const s = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: Spacing['5'],
-    paddingTop: Spacing['1'],
   },
-  footerLink: { flexDirection: 'row', alignItems: 'center', gap: 3 },
-  footerText: { fontSize: 12.5, fontWeight: '600' },
-  extIcon: { transform: [{ rotate: '45deg' }] },
+  footerLink: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  footerText: { fontFamily: FontFamily.medium, fontSize: 12.5 },
 });

@@ -6,12 +6,12 @@
  */
 
 import React, { memo, type ComponentProps } from 'react';
-import { View, StyleSheet } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { Ionicons } from '@expo/vector-icons';
 import { AppText } from '@components/AppText';
 import { useTheme } from '@hooks/useTheme';
-import { Spacing, Radius } from '@constants/index';
+import { Spacing, Radius, FontFamily } from '@constants/index';
 
 type IoniconName = ComponentProps<typeof Ionicons>['name'];
 
@@ -32,17 +32,26 @@ export const SupportHeroBadge = memo(function SupportHeroBadge({
   const tint = accentColor ?? (isDark ? colors.brand.secondary : colors.brand.accent);
 
   return (
-    <Animated.View entering={FadeInDown.duration(380).springify().damping(22)} style={s.wrap}>
+    <Animated.View entering={FadeInDown.duration(360).springify().damping(22)} style={s.wrap}>
       <View
         style={[
-          s.badge,
+          s.badgeOuter,
           {
-            backgroundColor: tint + (isDark ? '20' : '16'),
-            borderColor: tint + (isDark ? '38' : '28'),
+            backgroundColor: tint + (isDark ? '14' : '10'),
           },
         ]}
       >
-        <Ionicons name={icon} size={30} color={tint} />
+        <View
+          style={[
+            s.badge,
+            {
+              backgroundColor: tint + (isDark ? '24' : '18'),
+              borderColor: tint + (isDark ? '40' : '2E'),
+            },
+          ]}
+        >
+          <Ionicons name={icon} size={28} color={tint} />
+        </View>
       </View>
 
       <AppText variant="headingMD" color={colors.text.primary} align="center" style={s.title}>
@@ -63,22 +72,33 @@ const s = StyleSheet.create({
     paddingTop: Spacing['1'],
     paddingBottom: Spacing['2'],
   },
-  badge: {
-    width: 66,
-    height: 66,
-    borderRadius: Radius.xl,
-    borderWidth: 1,
+  badgeOuter: {
+    width: 78,
+    height: 78,
+    borderRadius: 24,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: Spacing['4'],
   },
+  badge: {
+    width: 62,
+    height: 62,
+    borderRadius: Radius.xl - 4,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   title: {
-    fontWeight: '700',
+    fontFamily: FontFamily.bold,
+    fontSize: 22,
+    lineHeight: 28,
     letterSpacing: -0.4,
-    marginBottom: Spacing['2'],
+    marginBottom: 6,
   },
   subtitle: {
-    lineHeight: 21,
-    maxWidth: 300,
+    fontFamily: FontFamily.regular,
+    fontSize: 13.5,
+    lineHeight: 20,
+    maxWidth: 290,
   },
 });

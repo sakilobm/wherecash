@@ -33,6 +33,11 @@ export interface UseAboutScreenContract {
       open: () => void;
       close: () => void;
     };
+    rate: {
+      isOpen: boolean;
+      open: () => void;
+      close: () => void;
+    };
   };
   handlers: {
     goBack: () => void;
@@ -48,6 +53,7 @@ export interface UseAboutScreenContract {
 
 export function useAboutScreen(): UseAboutScreenContract {
   const [licensesOpen, setLicensesOpen] = useState(false);
+  const [rateOpen, setRateOpen] = useState(false);
   const { version, buildNumber } = getAppVersionMeta();
 
   const openExternalUrl = useCallback(async (url: string, label: string) => {
@@ -94,6 +100,14 @@ export function useAboutScreen(): UseAboutScreenContract {
         },
         close: () => setLicensesOpen(false),
       },
+      rate: {
+        isOpen: rateOpen,
+        open: () => {
+          Haptics.selectionAsync();
+          setRateOpen(true);
+        },
+        close: () => setRateOpen(false),
+      },
     },
     handlers: {
       goBack: () => {
@@ -102,7 +116,7 @@ export function useAboutScreen(): UseAboutScreenContract {
       },
       openRate: () => {
         Haptics.selectionAsync();
-        router.push('/rate');
+        setRateOpen(true);
       },
       openFeedback: () => {
         Haptics.selectionAsync();

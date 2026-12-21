@@ -1,20 +1,127 @@
 /**
  * @file FeedbackTypeGrid.tsx
  * @architecture Presentation Layer — Atomic UI Widget
- * @description 2×2 selectable feedback category grid (General, Feature, Bug report,
- *   Appreciation) with tactile scale animation and highlighted active state.
+ * @description Sleek 2×2 selectable feedback category grid (General, Feature,
+ *   Bug report, Appreciation) with spring press physics, soft tinting, and
+ *   clean radio check indicators without harsh Android box shadows.
  */
 
 import React, { memo } from 'react';
-import { View, StyleSheet, Pressable, Platform } from 'react-native';
+import { View, StyleSheet, Pressable } from 'react-native';
+import Animated, {
+  useSharedValue,
+  useAnimatedStyle,
+  withSpring,
+} from 'react-native-reanimated';
 import { Ionicons } from '@expo/vector-icons';
 import { AppText } from '@components/AppText';
 import { useTheme } from '@hooks/useTheme';
-import { Spacing, Radius } from '@constants/index';
+import { Spacing, FontFamily } from '@constants/index';
 import type {
   FeedbackTypeId,
   FeedbackTypeOption,
 } from '@features/support/data/feedbackData';
+
+interface FeedbackTypeCardProps {
+  item: FeedbackTypeOption;
+  active: boolean;
+  onSelect: (type: FeedbackTypeId) => void;
+}
+
+const FeedbackTypeCard = memo(function FeedbackTypeCard({
+  item,
+  active,
+  onSelect,
+}: FeedbackTypeCardProps) {
+  const { colors, isDark } = useTheme();
+  const scale = useSharedValue(1);
+  const tint = item.accentColor;
+
+  const animStyle = useAnimatedStyle(() => ({
+    transform: [{ scale: scale.value }],
+  }));
+
+  const unselectedBg = isDark ? colors.background.tertiary : '#FFFFFF';
+  const selectedBg = isDark ? tint + '1A' : tint + '0E';
+
+  const unselectedBorder = isDark
+    ? 'rgba(255,255,255,0.08)'
+    : 'rgba(15,23,42,0.07)';
+  const selectedBorder = isDark ? tint + '99' : tint + '88';
+
+  const iconBg = active
+    ? tint
+    : isDark
+      ? 'rgba(255,255,255,0.07)'
+      : 'rgba(15,23,42,0.045)';
+
+  return (
+    <Animated.View style={[s.cardFlex, animStyle]}>
+      <Pressable
+        onPress={() => onSelect(item.id)}
+        onPressIn={() => {
+          scale.value = withSpring(0.96, { damping: 18, stiffness: 320 });
+        }}
+        onPressOut={() => {
+          scale.value = withSpring(1, { damping: 16, stiffness: 280 });
+        }}
+        accessibilityRole="radio"
+        accessibilityState={{ selected: active }}
+        style={[
+          s.card,
+          {
+            backgroundColor: active ? selectedBg : unselectedBg,
+            borderColor: active ? selectedBorder : unselectedBorder,
+            borderWidth: active ? 1.5 : 1,
+          },
+        ]}
+      >
+        <View style={s.topRow}>
+          <View style={[s.iconBox, { backgroundColor: iconBg }]}>
+            <Ionicons
+              name={item.icon}
+              size={19}
+              color={active ? '#FFFFFF' : colors.text.secondary}
+            />
+          </View>
+
+          <View
+            style={[
+              s.radio,
+              active
+                ? { backgroundColor: tint, borderColor: tint }
+                : {
+                    backgroundColor: 'transparent',
+                    borderColor: isDark
+                      ? 'rgba(255,255,255,0.18)'
+                      : 'rgba(15,23,42,0.16)',
+                  },
+            ]}
+          >
+            {active && <Ionicons name="checkmark" size={11} color="#FFFFFF" />}
+          </View>
+        </View>
+
+        <View style={s.textWrap}>
+          <AppText
+            variant="labelLG"
+            color={active && isDark ? '#FFFFFF' : colors.text.primary}
+            style={s.label}
+          >
+            {item.label}
+          </AppText>
+          <AppText
+            variant="caption"
+            color={colors.text.secondary}
+            style={s.subtitle}
+          >
+            {item.subtitle}
+          </AppText>
+        </View>
+      </Pressable>
+    </Animated.View>
+  );
+});
 
 interface FeedbackTypeGridProps {
   types: readonly FeedbackTypeOption[];
@@ -27,73 +134,31 @@ export const FeedbackTypeGrid = memo(function FeedbackTypeGrid({
   selectedType,
   onSelect,
 }: FeedbackTypeGridProps) {
-  const { colors, isDark } = useTheme();
-
-  const renderCard = (item: FeedbackTypeOption) => {
-    const active = selectedType === item.id;
-    const tint = item.accentColor;
-
-    return (
-      <Pressable
-        key={item.id}
-        onPress={() => onSelect(item.id)}
-        accessibilityRole="radio"
-        accessibilityState={{ selected: active }}
-        style={({ pressed }) => [
-          s.card,
-          {
-            backgroundColor: active
-              ? tint + (isDark ? '1C' : '12')
-              : colors.surface.sheet,
-            borderColor: active
-              ? tint
-              : isDark
-                ? 'rgba(255,255,255,0.08)'
-                : 'rgba(15,23,42,0.06)',
-            borderWidth: active ? 1.5 : 1,
-            opacity: pressed ? 0.88 : 1,
-            shadowColor: active ? tint : colors.black,
-          },
-        ]}
-      >
-        <View
-          style={[
-            s.iconBox,
-            {
-              backgroundColor: active
-                ? tint
-                : isDark
-                  ? 'rgba(255,255,255,0.07)'
-                  : 'rgba(15,23,42,0.05)',
-            },
-          ]}
-        >
-          <Ionicons
-            name={item.icon}
-            size={18}
-            color={active ? '#FFFFFF' : colors.text.secondary}
-          />
-        </View>
-
-        <AppText variant="labelLG" color={colors.text.primary} style={s.label}>
-          {item.label}
-        </AppText>
-        <AppText variant="caption" color={colors.text.secondary} style={s.subtitle}>
-          {item.subtitle}
-        </AppText>
-      </Pressable>
-    );
-  };
-
   return (
     <View style={s.grid}>
       <View style={s.row}>
-        {renderCard(types[0])}
-        {renderCard(types[1])}
+        <FeedbackTypeCard
+          item={types[0]}
+          active={selectedType === types[0].id}
+          onSelect={onSelect}
+        />
+        <FeedbackTypeCard
+          item={types[1]}
+          active={selectedType === types[1].id}
+          onSelect={onSelect}
+        />
       </View>
       <View style={s.row}>
-        {renderCard(types[2])}
-        {renderCard(types[3])}
+        <FeedbackTypeCard
+          item={types[2]}
+          active={selectedType === types[2].id}
+          onSelect={onSelect}
+        />
+        <FeedbackTypeCard
+          item={types[3]}
+          active={selectedType === types[3].id}
+          onSelect={onSelect}
+        />
       </View>
     </View>
   );
@@ -102,29 +167,46 @@ export const FeedbackTypeGrid = memo(function FeedbackTypeGrid({
 const s = StyleSheet.create({
   grid: { gap: Spacing['3'] },
   row: { flexDirection: 'row', gap: Spacing['3'] },
+  cardFlex: { flex: 1 },
   card: {
     flex: 1,
-    borderRadius: Radius.xl,
-    padding: Spacing['4'],
-    ...Platform.select({
-      ios: { shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.06, shadowRadius: 10 },
-      android: { elevation: 2 },
-    }),
+    borderRadius: 20,
+    paddingHorizontal: Spacing['4'],
+    paddingVertical: Spacing['4'],
+    justifyContent: 'space-between',
+    minHeight: 122,
   },
-  iconBox: {
-    width: 38,
-    height: 38,
-    borderRadius: Radius.md,
+  topRow: {
+    flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
+    justifyContent: 'space-between',
     marginBottom: Spacing['3'],
   },
+  iconBox: {
+    width: 40,
+    height: 40,
+    borderRadius: 13,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  radio: {
+    width: 20,
+    height: 20,
+    borderRadius: 10,
+    borderWidth: 1.5,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  textWrap: {
+    gap: 2,
+  },
   label: {
-    fontWeight: '700',
+    fontFamily: FontFamily.semiBold,
     fontSize: 14.5,
-    marginBottom: 2,
+    lineHeight: 20,
   },
   subtitle: {
+    fontFamily: FontFamily.regular,
     fontSize: 12,
     lineHeight: 16,
   },

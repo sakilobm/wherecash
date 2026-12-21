@@ -33,6 +33,7 @@ import { HapticSettingsSheet } from '@components/profile/HapticSettingsSheet';
 import { BackupSyncSheet } from '@components/profile/BackupSyncSheet';
 import { ImportSheet } from '@components/profile/ImportSheet';
 import { InteractiveGuidesSheet } from '@components/profile/InteractiveGuidesSheet';
+import { RateWhereCashModal } from '@components/support/RateWhereCashModal';
 import { EditProfileModal } from '@components/profile/EditProfileModal';
 import { formatBackupDate } from '@/utils/backupManager';
 import { ConfirmModal } from '@components/ConfirmModal';
@@ -165,7 +166,7 @@ export default function ProfileScreen() {
           <SettingRow animDelay={0} icon="help-circle-outline" iconColor={colors.brand.accent} label="Help & Support" subtitle="FAQs and contact support" onPress={() => router.push('/support')} />
           <SettingRow animDelay={40} icon="chatbubble-ellipses-outline" iconColor={colors.status.income} label="Send Feedback" subtitle="Share ideas or report a bug" onPress={() => router.push('/feedback')} />
           <SettingRow animDelay={60} icon="compass-outline" iconColor={colors.brand.primary} label="Interactive Guides" subtitle="Replay screen walkthroughs" onPress={sheets.guides.open} />
-          <SettingRow animDelay={80} icon="star-outline" iconColor={colors.status.warning} label="Rate WhereCash" subtitle="Share your rating & review" onPress={() => router.push('/rate')} />
+          <SettingRow animDelay={80} icon="star-outline" iconColor={colors.status.warning} label="Rate WhereCash" subtitle="Share your rating & review" onPress={confirms.rate.show} />
           <SettingRow animDelay={120} icon="information-circle-outline" iconColor={colors.text.tertiary} label="About" subtitle={`v${appVersion} · Build ${buildNumber}`} onPress={() => router.push('/about')} isLast />
         </SectionCard>
 
@@ -271,13 +272,9 @@ export default function ProfileScreen() {
         onConfirm={confirms.undoData.confirm}
         onCancel={confirms.undoData.dismiss}
       />
-      <ConfirmModal
+      <RateWhereCashModal
         visible={confirms.rate.isVisible}
-        title="Rate WhereCash ⭐"
-        message="Enjoying the app? Your review helps us reach more people."
-        confirmLabel="Rate Now" cancelLabel="Later" icon="star"
-        onConfirm={confirms.rate.confirm}
-        onCancel={confirms.rate.dismiss}
+        onClose={confirms.rate.dismiss}
       />
     </SafeAreaView>
   );

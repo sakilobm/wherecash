@@ -147,12 +147,7 @@ export function useFeedbackScreen(): UseFeedbackScreenContract {
     });
 
     try {
-      const supported = await Linking.canOpenURL(mailUrl);
-      if (supported) {
-        await Linking.openURL(mailUrl);
-      } else {
-        toast.info(`Draft ready — email us at ${SUPPORT_CONFIG.email}`);
-      }
+      await Linking.openURL(mailUrl);
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       setIsSubmitted(true);
     } catch {

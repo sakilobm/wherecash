@@ -37,7 +37,7 @@ const StarButton = memo(function StarButton({
   useEffect(() => {
     if (filled) {
       scale.value = withSequence(
-        withSpring(1.26, { damping: 10, stiffness: 320 }),
+        withSpring(1.24, { damping: 10, stiffness: 320 }),
         withSpring(1, { damping: 14, stiffness: 260 })
       );
     }
@@ -58,7 +58,7 @@ const StarButton = memo(function StarButton({
       <Animated.View style={animStyle}>
         <Ionicons
           name={filled ? 'star' : 'star-outline'}
-          size={42}
+          size={40}
           color={filled ? activeColor : inactiveColor}
         />
       </Animated.View>
@@ -80,7 +80,7 @@ export const StarRatingControl = memo(function StarRatingControl({
   const { isDark } = useTheme();
   const inactiveColor = isDark
     ? 'rgba(255,255,255,0.22)'
-    : 'rgba(15,23,42,0.18)';
+    : 'rgba(15,23,42,0.16)';
 
   return (
     <View style={s.row}>
@@ -103,7 +103,7 @@ const s = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: Spacing['2'],
+    gap: Spacing['1'] + 2,
   },
   starHit: {
     padding: 4,

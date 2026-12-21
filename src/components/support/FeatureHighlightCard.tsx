@@ -1,8 +1,8 @@
 /**
  * @file FeatureHighlightCard.tsx
  * @architecture Presentation Layer — Atomic UI Widget
- * @description Feature showcase card for the About 2×2 grid, featuring bespoke
- *   multi-tone SVG line-art illustrations tuned for both Dark and Light themes.
+ * @description Feature showcase card for the About 2×2 grid, featuring clean
+ *   open-canvas multi-tone SVG line-art illustrations tuned for Dark & Light modes.
  */
 
 import React, { memo } from 'react';
@@ -11,7 +11,7 @@ import Animated, { FadeInDown } from 'react-native-reanimated';
 import Svg, { Rect, Path, Circle, Line } from 'react-native-svg';
 import { AppText } from '@components/AppText';
 import { useTheme } from '@hooks/useTheme';
-import { Spacing, Radius } from '@constants/index';
+import { Spacing, Radius, FontFamily } from '@constants/index';
 import type {
   FeatureHighlightItem,
   FeatureHighlightId,
@@ -27,64 +27,66 @@ function FeatureIllustration({
   accent,
   secondary,
   stroke,
+  badgeBg,
 }: {
   id: FeatureHighlightId;
   accent: string;
   secondary: string;
   stroke: string;
+  badgeBg: string;
 }) {
   if (id === 'tracking') {
     return (
-      <Svg width={56} height={56} viewBox="0 0 56 56" fill="none">
-        <Rect x={10} y={12} width={30} height={36} rx={6} fill={accent + '22'} stroke={stroke} strokeWidth={2} />
-        <Rect x={18} y={8} width={14} height={7} rx={3.5} fill={accent} stroke={stroke} strokeWidth={1.8} />
-        <Rect x={15} y={21} width={6} height={6} rx={1.5} fill={secondary} />
-        <Line x1={25} y1={24} x2={34} y2={24} stroke={stroke} strokeWidth={2} strokeLinecap="round" />
-        <Rect x={15} y={31} width={6} height={6} rx={1.5} fill={accent} />
-        <Line x1={25} y1={34} x2={33} y2={34} stroke={stroke} strokeWidth={2} strokeLinecap="round" />
-        <Path d="M35 37L46 26L50 30L39 41L33 43L35 37Z" fill={secondary} stroke={stroke} strokeWidth={1.8} strokeLinejoin="round" />
+      <Svg width={64} height={64} viewBox="0 0 64 64" fill="none">
+        <Rect x={12} y={14} width={32} height={38} rx={7} fill={accent + '22'} stroke={stroke} strokeWidth={2.2} />
+        <Rect x={20} y={9} width={16} height={8} rx={4} fill={accent} stroke={stroke} strokeWidth={2} />
+        <Rect x={18} y={24} width={7} height={7} rx={2} fill={secondary} />
+        <Line x1={29} y1={27.5} x2={38} y2={27.5} stroke={stroke} strokeWidth={2.2} strokeLinecap="round" />
+        <Rect x={18} y={35} width={7} height={7} rx={2} fill={accent} />
+        <Line x1={29} y1={38.5} x2={37} y2={38.5} stroke={stroke} strokeWidth={2.2} strokeLinecap="round" />
+        <Path d="M39 42L51 30L56 35L44 47L37 49L39 42Z" fill={secondary} stroke={stroke} strokeWidth={2} strokeLinejoin="round" />
       </Svg>
     );
   }
 
   if (id === 'budgets') {
     return (
-      <Svg width={56} height={56} viewBox="0 0 56 56" fill="none">
-        <Rect x={10} y={31} width={8} height={15} rx={3} fill={accent + '40'} stroke={stroke} strokeWidth={1.8} />
-        <Rect x={22} y={23} width={8} height={23} rx={3} fill={accent + '90'} stroke={stroke} strokeWidth={1.8} />
-        <Rect x={34} y={16} width={8} height={30} rx={3} fill={secondary} stroke={stroke} strokeWidth={1.8} />
-        <Path d="M10 22L23 14L33 17L45 8" stroke={accent} strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" />
-        <Path d="M39 8H45V14" stroke={accent} strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" />
-        <Circle cx={42} cy={41} r={8} fill="#FFFFFF" stroke={stroke} strokeWidth={1.8} />
-        <Path d="M39 41L41.2 43.2L45.5 38.8" stroke={accent} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
+      <Svg width={64} height={64} viewBox="0 0 64 64" fill="none">
+        <Rect x={11} y={35} width={10} height={17} rx={3.5} fill={accent + '3D'} stroke={stroke} strokeWidth={2} />
+        <Rect x={25} y={26} width={10} height={26} rx={3.5} fill={accent + '88'} stroke={stroke} strokeWidth={2} />
+        <Rect x={39} y={18} width={10} height={34} rx={3.5} fill={secondary} stroke={stroke} strokeWidth={2} />
+        <Path d="M11 25L26 16L37 19L51 9" stroke={accent} strokeWidth={2.8} strokeLinecap="round" strokeLinejoin="round" />
+        <Path d="M44 9H51V16" stroke={accent} strokeWidth={2.8} strokeLinecap="round" strokeLinejoin="round" />
+        <Circle cx={47} cy={46} r={9.5} fill={badgeBg} stroke={stroke} strokeWidth={2} />
+        <Path d="M43.5 46L46 48.5L51 43.5" stroke={accent} strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" />
       </Svg>
     );
   }
 
   if (id === 'ledger') {
     return (
-      <Svg width={56} height={56} viewBox="0 0 56 56" fill="none">
-        <Rect x={9} y={14} width={28} height={30} rx={6} fill={accent + '25'} stroke={stroke} strokeWidth={2} />
-        <Circle cx={23} cy={25} r={5} fill={secondary} stroke={stroke} strokeWidth={1.8} />
-        <Path d="M15 37C15 33.5 18.6 31.5 23 31.5C27.4 31.5 31 33.5 31 37" stroke={stroke} strokeWidth={2} strokeLinecap="round" />
-        <Circle cx={40} cy={35} r={10} fill={accent} stroke={stroke} strokeWidth={1.8} />
-        <Path d="M36 33H44M41.5 30.5L44 33L41.5 35.5M44 37.5H36M38.5 35L36 37.5L38.5 40" stroke="#FFFFFF" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" />
+      <Svg width={64} height={64} viewBox="0 0 64 64" fill="none">
+        <Rect x={10} y={16} width={32} height={34} rx={7} fill={accent + '22'} stroke={stroke} strokeWidth={2.2} />
+        <Circle cx={26} cy={28} r={6} fill={secondary} stroke={stroke} strokeWidth={2} />
+        <Path d="M16.5 42.5C16.5 38 20.7 35.5 26 35.5C31.3 35.5 35.5 38 35.5 42.5" stroke={stroke} strokeWidth={2.2} strokeLinecap="round" />
+        <Circle cx={46} cy={40} r={11.5} fill={accent} stroke={stroke} strokeWidth={2} />
+        <Path d="M41.5 37.5H50.5M47.8 34.8L50.5 37.5L47.8 40.2M50.5 42.5H41.5M44.2 39.8L41.5 42.5L44.2 45.2" stroke="#FFFFFF" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
       </Svg>
     );
   }
 
   return (
-    <Svg width={56} height={56} viewBox="0 0 56 56" fill="none">
+    <Svg width={64} height={64} viewBox="0 0 64 64" fill="none">
       <Path
-        d="M28 8L44 14.5V27.5C44 37.2 37.2 44.8 28 48C18.8 44.8 12 37.2 12 27.5V14.5L28 8Z"
-        fill={accent + '28'}
+        d="M32 9L50 16.5V31.5C50 42.6 42.4 51.3 32 55C21.6 51.3 14 42.6 14 31.5V16.5L32 9Z"
+        fill={accent + '24'}
         stroke={stroke}
-        strokeWidth={2}
+        strokeWidth={2.2}
         strokeLinejoin="round"
       />
-      <Rect x={21} y={26} width={14} height={11} rx={3} fill={secondary} stroke={stroke} strokeWidth={1.8} />
-      <Path d="M24 26V22.5C24 20.3 25.8 18.5 28 18.5C30.2 18.5 32 20.3 32 22.5V26" stroke={stroke} strokeWidth={2} strokeLinecap="round" />
-      <Circle cx={28} cy={31.5} r={1.8} fill="#FFFFFF" />
+      <Rect x={24} y={30} width={16} height={13} rx={3.5} fill={secondary} stroke={stroke} strokeWidth={2} />
+      <Path d="M27.5 30V25.5C27.5 23 29.5 21 32 21C34.5 21 36.5 23 36.5 25.5V30" stroke={stroke} strokeWidth={2.2} strokeLinecap="round" />
+      <Circle cx={32} cy={36.5} r={2} fill="#FFFFFF" />
     </Svg>
   );
 }
@@ -94,33 +96,28 @@ export const FeatureHighlightCard = memo(function FeatureHighlightCard({
   index,
 }: FeatureHighlightCardProps) {
   const { colors, isDark } = useTheme();
+  const cardBg = isDark ? colors.background.tertiary : colors.surface.sheet;
   const strokeColor = isDark ? '#E2E8F0' : '#1E293B';
 
   return (
     <Animated.View
-      entering={FadeInDown.delay(100 + index * 60).duration(380).springify().damping(22)}
+      entering={FadeInDown.delay(90 + index * 55).duration(360).springify().damping(22)}
       style={[
         s.card,
         {
-          backgroundColor: colors.surface.sheet,
+          backgroundColor: cardBg,
           borderColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(15,23,42,0.06)',
           shadowColor: colors.black,
         },
       ]}
     >
-      <View
-        style={[
-          s.artWrap,
-          {
-            backgroundColor: item.accentColor + (isDark ? '14' : '0E'),
-          },
-        ]}
-      >
+      <View style={s.artWrap}>
         <FeatureIllustration
           id={item.id}
           accent={item.accentColor}
           secondary={item.secondaryColor}
           stroke={strokeColor}
+          badgeBg={cardBg}
         />
       </View>
 
@@ -139,29 +136,30 @@ const s = StyleSheet.create({
     flex: 1,
     borderRadius: Radius.xl,
     borderWidth: 1,
-    padding: Spacing['4'],
-    minHeight: 162,
+    paddingHorizontal: Spacing['4'],
+    paddingTop: Spacing['5'],
+    paddingBottom: Spacing['4'],
+    minHeight: 168,
     ...Platform.select({
       ios: { shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.06, shadowRadius: 12 },
       android: { elevation: 2 },
     }),
   },
   artWrap: {
-    width: 68,
-    height: 68,
-    borderRadius: Radius.lg,
+    height: 70,
     alignItems: 'center',
     justifyContent: 'center',
-    alignSelf: 'center',
     marginBottom: Spacing['3'],
   },
   title: {
-    fontWeight: '700',
-    fontSize: 14.5,
+    fontFamily: FontFamily.semiBold,
+    fontSize: 15,
+    lineHeight: 20,
     marginBottom: 4,
     letterSpacing: -0.2,
   },
   desc: {
+    fontFamily: FontFamily.regular,
     fontSize: 12,
     lineHeight: 17,
   },
