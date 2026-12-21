@@ -99,7 +99,8 @@ module.exports = {
         }
       ],
       "expo-notifications",
-      "./plugins/withAndroidSigning"
+      "./plugins/withAndroidSigning",
+      "./plugins/withAndroidR8Optimization"
     ],
     experiments: {
       "typedRoutes": true
