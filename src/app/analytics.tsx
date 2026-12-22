@@ -38,8 +38,7 @@ const PERIODS = [
 ] as const;
 
 export default function AnalyticsScreen() {
-  const colors = useTheme().colors;
-  const isDark = useTheme().isDark;
+  const { colors, isDark } = useTheme();
   const insets = useSafeAreaInsets();
   const analytics = useAnalyticsScreen();
 
@@ -47,11 +46,7 @@ export default function AnalyticsScreen() {
   const activeTourId = useTutorialStore((s) => s.activeTourId);
   const currentStepIndex = useTutorialStore((s) => s.currentStepIndex);
 
-  const [isReady, setIsReady] = useState(false);
-  useEffect(() => {
-    const handle = requestIdleCallback(() => setIsReady(true));
-    return () => cancelIdleCallback(handle);
-  }, []);
+  const isReady = true;
 
   React.useEffect(() => {
     if (activeTourId === 'analytics') {

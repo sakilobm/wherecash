@@ -49,11 +49,7 @@ export default function LedgerScreen() {
   const { colors, isDark } = useTheme();
   const { symbol } = useFormatCurrency();
 
-  const [isReady, setIsReady] = useState(false);
-  useEffect(() => {
-    const handle = requestIdleCallback(() => setIsReady(true));
-    return () => cancelIdleCallback(handle);
-  }, []);
+  const isReady = true;
 
   const {
     activeTab, setActiveTab,

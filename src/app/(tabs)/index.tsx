@@ -62,7 +62,9 @@ export default function HomeScreen() {
     setEditingTransaction,
   } = useHomeScreen();
 
-  const unreadCount = useNotificationStore((s) => s.notifications.filter((n) => !n.isRead).length);
+  const unreadCount = useNotificationStore((s) =>
+    s.notifications.reduce((count, n) => (n.isRead ? count : count + 1), 0)
+  );
   const { data, isLoading, isError, isEmpty, refresh } = dashboard;
   const avatar = getAvatar(user.avatarId);
 

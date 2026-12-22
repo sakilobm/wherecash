@@ -2,14 +2,14 @@
  * @file notifications.tsx
  * @architecture Presentation Layer — Lean View Shell
  * @description Notifications & Reminders Screen. Pure declarative orchestrator:
- *   reads a single contract from useNotificationsScreen and renders extracted components.
- *   Controls moved to Settings/Profile for clean, clutter-free activity inbox.
+ *   reads a single contract from useNotificationsScreen and renders virtualized
+ *   FlatLists for Inbox and Reminders to guarantee smooth 60/120fps scrolling.
  * @associatedFiles src/features/notifications/hooks/useNotificationsScreen.ts,
  *   src/components/notifications/
  */
 
-import React from 'react';
-import { View, StyleSheet, ScrollView, Pressable } from 'react-native';
+import React, { useCallback } from 'react';
+import { View, StyleSheet, FlatList, Pressable, Platform } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import Animated, { FadeInDown } from 'react-native-reanimated';
@@ -24,12 +24,39 @@ import { ReminderPermissionBanner } from '@components/notifications/ReminderPerm
 import { ReminderFAB } from '@components/notifications/ReminderFAB';
 import { AddReminderSheet } from '@components/notifications/AddReminderSheet';
 import { useNotificationsScreen } from '@features/notifications/hooks/useNotificationsScreen';
+import type { AppNotification, NotificationReminder } from '@store/notificationStore';
 
 export default function NotificationsScreen() {
   const { colors, isDark } = useTheme();
   const screen = useNotificationsScreen();
 
   const bg = isDark ? colors.background.primary : colors.background.tertiary;
+
+  const renderNotificationItem = useCallback(
+    ({ item, index }: { item: AppNotification; index: number }) => (
+      <NotificationCard
+        notification={item}
+        index={index}
+        onPress={() => screen.handlers.markRead(item.id)}
+        onDelete={() => screen.handlers.delete(item.id)}
+      />
+    ),
+    [screen.handlers]
+  );
+
+  const renderReminderItem = useCallback(
+    ({ item, index }: { item: NotificationReminder; index: number }) => (
+      <ReminderCard
+        reminder={item}
+        index={index}
+        onToggle={() => screen.handlers.toggleReminder(item.id)}
+        onDelete={() => screen.handlers.deleteReminder(item.id)}
+      />
+    ),
+    [screen.handlers]
+  );
+
+  const keyExtractor = useCallback((item: { id: string }) => item.id, []);
 
   return (
     <SafeAreaView style={[s.safe, { backgroundColor: bg }]} edges={['top']}>
@@ -50,14 +77,19 @@ export default function NotificationsScreen() {
         unreadCount={screen.unreadCount}
       />
 
-      <ScrollView
-        contentContainerStyle={s.scrollContent}
-        showsVerticalScrollIndicator={false}
-      >
-        {/* ────────── INBOX ────────── */}
-        {screen.activeTab === 'inbox' && (
-          <>
-            {screen.notifications.length > 0 && (
+      {screen.activeTab === 'inbox' ? (
+        <FlatList
+          data={screen.notifications}
+          renderItem={renderNotificationItem}
+          keyExtractor={keyExtractor}
+          contentContainerStyle={s.scrollContent}
+          showsVerticalScrollIndicator={false}
+          removeClippedSubviews={Platform.OS === 'android'}
+          initialNumToRender={10}
+          maxToRenderPerBatch={10}
+          windowSize={7}
+          ListHeaderComponent={
+            screen.notifications.length > 0 ? (
               <Animated.View entering={FadeInDown.springify().damping(22)} style={s.clearRow}>
                 <AppText variant="caption" color={colors.text.tertiary}>
                   {screen.notifications.length} notification{screen.notifications.length !== 1 ? 's' : ''}
@@ -68,49 +100,25 @@ export default function NotificationsScreen() {
                   </AppText>
                 </Pressable>
               </Animated.View>
-            )}
-
-            {screen.notifications.length === 0 ? (
-              <NotificationEmptyState type="inbox" />
-            ) : (
-              <View>
-                {screen.notifications.map((n, i) => (
-                  <NotificationCard
-                    key={n.id}
-                    notification={n}
-                    index={i}
-                    onPress={() => screen.handlers.markRead(n.id)}
-                    onDelete={() => screen.handlers.delete(n.id)}
-                  />
-                ))}
-              </View>
-            )}
-          </>
-        )}
-
-        {/* ────────── REMINDERS ────────── */}
-        {screen.activeTab === 'reminders' && (
-          <>
-            {!screen.hasPermission && <ReminderPermissionBanner />}
-
-            {screen.reminders.length === 0 ? (
-              <NotificationEmptyState type="reminders" />
-            ) : (
-              <View>
-                {screen.reminders.map((r, i) => (
-                  <ReminderCard
-                    key={r.id}
-                    reminder={r}
-                    index={i}
-                    onToggle={() => screen.handlers.toggleReminder(r.id)}
-                    onDelete={() => screen.handlers.deleteReminder(r.id)}
-                  />
-                ))}
-              </View>
-            )}
-          </>
-        )}
-      </ScrollView>
+            ) : null
+          }
+          ListEmptyComponent={<NotificationEmptyState type="inbox" />}
+        />
+      ) : (
+        <FlatList
+          data={screen.reminders}
+          renderItem={renderReminderItem}
+          keyExtractor={keyExtractor}
+          contentContainerStyle={s.scrollContent}
+          showsVerticalScrollIndicator={false}
+          removeClippedSubviews={Platform.OS === 'android'}
+          initialNumToRender={10}
+          maxToRenderPerBatch={10}
+          windowSize={7}
+          ListHeaderComponent={!screen.hasPermission ? <ReminderPermissionBanner /> : null}
+          ListEmptyComponent={<NotificationEmptyState type="reminders" />}
+        />
+      )}
 
       {/* ── Add Reminder FAB ── */}
       {screen.activeTab === 'reminders' && (
