@@ -59,12 +59,7 @@ export function useAboutScreen(): UseAboutScreenContract {
   const openExternalUrl = useCallback(async (url: string, label: string) => {
     Haptics.selectionAsync();
     try {
-      const supported = await Linking.canOpenURL(url);
-      if (supported) {
-        await Linking.openURL(url);
-      } else {
-        toast.info(`${label}: ${url}`);
-      }
+      await Linking.openURL(url);
     } catch {
       toast.error(`Could not open ${label}`);
     }

@@ -10,9 +10,9 @@ import { Linking, Platform } from 'react-native';
 
 export const SUPPORT_CONFIG = {
   email: 'b.sakilobm@gmail.com',
-  websiteUrl: 'https://wherecash.app',
-  privacyUrl: 'https://wherecash.app/privacy',
-  termsUrl: 'https://wherecash.app/terms',
+  websiteUrl: 'https://highwinnew.com/wherecash/',
+  privacyUrl: 'https://highwinnew.com/wherecash/privacy',
+  termsUrl: 'https://highwinnew.com/wherecash/terms',
   /** Always target the live Google Play package (even when running a dev build). */
   playStorePackage: 'com.wherecash.app',
   androidPackage: Constants.expoConfig?.android?.package ?? 'com.wherecash.app',
