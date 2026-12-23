@@ -1,18 +1,10 @@
 import { useEffect, useState } from 'react';
 import * as Font from 'expo-font';
-import {
-  Poppins_400Regular,
-  Poppins_500Medium,
-  Poppins_600SemiBold,
-  Poppins_700Bold,
-  Poppins_800ExtraBold,
-} from '@expo-google-fonts/poppins';
-import {
-  Inter_400Regular,
-  Inter_500Medium,
-  Inter_600SemiBold,
-  Inter_700Bold,
-} from '@expo-google-fonts/inter';
+import { Poppins_400Regular } from '@expo-google-fonts/poppins/400Regular';
+import { Poppins_500Medium } from '@expo-google-fonts/poppins/500Medium';
+import { Poppins_600SemiBold } from '@expo-google-fonts/poppins/600SemiBold';
+import { Poppins_700Bold } from '@expo-google-fonts/poppins/700Bold';
+import { Poppins_800ExtraBold } from '@expo-google-fonts/poppins/800ExtraBold';
 
 interface UseCachedFontsReturn {
   fontsLoaded: boolean;
@@ -30,10 +22,6 @@ export function useCachedFonts(): UseCachedFontsReturn {
       Poppins_600SemiBold,
       Poppins_700Bold,
       Poppins_800ExtraBold,
-      Inter_400Regular,
-      Inter_500Medium,
-      Inter_600SemiBold,
-      Inter_700Bold,
     })
       .then(() => setFontsLoaded(true))
       .catch((err: Error) => setFontError(err));

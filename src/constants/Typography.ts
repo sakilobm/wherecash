@@ -6,10 +6,6 @@ export const FontFamily = {
   semiBold: 'Poppins_600SemiBold',
   bold: 'Poppins_700Bold',
   extraBold: 'Poppins_800ExtraBold',
-  interRegular: 'Inter_400Regular',
-  interMedium: 'Inter_500Medium',
-  interSemiBold: 'Inter_600SemiBold',
-  interBold: 'Inter_700Bold',
   // Fallback for web / loading state
   system: Platform.select({ ios: 'System', android: 'Roboto', default: 'System' }),
 } as const;
