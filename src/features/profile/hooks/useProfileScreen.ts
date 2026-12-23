@@ -274,6 +274,42 @@ export function useProfileScreen() {
       updateNotification: <K extends keyof NotifPrefs>(key: K, value: NotifPrefs[K]) => {
         Haptics.selectionAsync();
         setNotifPrefs({ [key]: value });
+
+        if (key === 'weeklyReport') {
+          (async () => {
+            try {
+              const { scheduleReminderNotification, cancelScheduledReminder } = await import(
+                '@features/notifications/services/notificationService'
+              );
+              const existingId = await AsyncStorage.getItem('wc_weekly_report_notif_id');
+              if (existingId) {
+                await cancelScheduledReminder(existingId);
+                await AsyncStorage.removeItem('wc_weekly_report_notif_id');
+              }
+              if (value === true) {
+                const newId = await scheduleReminderNotification(
+                  'Your Weekly Money Digest',
+                  'Open WhereCash to review your spending and savings this week.',
+                  '10:00',
+                  'weekly',
+                  [0] // Sunday
+                );
+                if (newId) {
+                  await AsyncStorage.setItem('wc_weekly_report_notif_id', newId);
+                }
+                toast.success('Weekly Sunday summary scheduled (10:00 AM)');
+              } else {
+                toast.info('Weekly summary notifications paused');
+              }
+            } catch {
+              // Fail silently in Expo Go / simulator without notification permission
+            }
+          })();
+        } else if (key === 'channels' && value === 'email') {
+          toast.info('Email delivery is not configured yet — alerts remain local only');
+        } else if (key === 'smartInsights') {
+          toast.info(value ? 'Smart Insights enabled in Analytics' : 'Smart Insights hidden in Analytics');
+        }
       },
       updateSecurity: (key: keyof SecPrefs, value: boolean) => {
         Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);

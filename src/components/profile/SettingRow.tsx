@@ -45,15 +45,19 @@ export const SettingRow = React.memo(function SettingRow({
 
   const resolvedIconColor = destructive
     ? colors.status.expense
-    : isDark
-      ? colors.text.primary
-      : '#1E293B';
+    : iconColor
+      ? iconColor
+      : isDark
+        ? colors.text.primary
+        : '#1E293B';
 
   const iconBg = destructive
     ? colors.status.expense + (isDark ? '20' : '12')
-    : isDark
-      ? 'rgba(255,255,255,0.06)'
-      : 'rgba(15,23,42,0.045)';
+    : iconColor
+      ? iconColor + (isDark ? '20' : '14')
+      : isDark
+        ? 'rgba(255,255,255,0.06)'
+        : 'rgba(15,23,42,0.045)';
 
   return (
     <Pressable

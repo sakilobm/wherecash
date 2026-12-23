@@ -89,14 +89,15 @@ export default function ProfileScreen() {
         />
 
         <SectionCard title="Workspace" delay={60}>
-          <SettingRow icon="wallet-outline" label="Manage Accounts" subtitle="Add, edit, or delete accounts" onPress={() => router.push('/accounts')} />
-          <SettingRow icon="grid-outline" label="Manage Categories" subtitle="Customize spending categories" onPress={() => router.push('/categories')} />
-          <SettingRow icon="analytics-outline" label="Analytics & Insights" subtitle="Charts, trends & growth metrics" onPress={() => router.push('/analytics')} isLast />
+          <SettingRow icon="wallet-outline" iconColor={isDark ? colors.brand.secondary : colors.brand.accent} label="Manage Accounts" subtitle="Add, edit, or delete accounts" onPress={() => router.push('/accounts')} />
+          <SettingRow icon="grid-outline" iconColor={isDark ? colors.brand.secondary : colors.brand.accent} label="Manage Categories" subtitle="Customize spending categories" onPress={() => router.push('/categories')} />
+          <SettingRow icon="analytics-outline" iconColor={isDark ? colors.brand.secondary : colors.brand.accent} label="Analytics & Insights" subtitle="Charts, trends & growth metrics" onPress={() => router.push('/analytics')} isLast />
         </SectionCard>
 
         <SectionCard title="Preferences" delay={120}>
           <SettingRow
             icon={isDark ? 'moon-outline' : 'sunny-outline'}
+            iconColor={colors.status.savings}
             label={isDark ? 'Dark Mode' : 'Light Mode'}
             subtitle={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
             right={
@@ -109,15 +110,16 @@ export default function ProfileScreen() {
               />
             }
           />
-          <SettingRow icon="globe-outline" label="Currency & Region" subtitle={`${data.user?.currency ?? 'USD'} · ${CURRENCY_SYMBOLS[data.user?.currency ?? 'USD']}`} onPress={sheets.currency.open} />
-          <SettingRow icon="notifications-outline" label="Notifications" subtitle={`${activeNotifs} of 4 enabled`} onPress={sheets.notifications.open} />
-          <SettingRow icon="shield-checkmark-outline" label="Security & Privacy" subtitle={hasPin ? (preferences.security.autoLock ? 'PIN lock · Auto-lock on' : 'PIN lock enabled') : 'Tap to set a 4-digit PIN'} onPress={sheets.security.open} />
-          <SettingRow icon="phone-portrait-outline" label="Vibration & Haptics" subtitle={preferences.haptics.level === 'off' ? 'Off' : `${preferences.haptics.level.charAt(0).toUpperCase() + preferences.haptics.level.slice(1)} strength`} onPress={sheets.haptics.open} isLast />
+          <SettingRow icon="globe-outline" iconColor={colors.status.savings} label="Currency & Region" subtitle={`${data.user?.currency ?? 'USD'} · ${CURRENCY_SYMBOLS[data.user?.currency ?? 'USD']}`} onPress={sheets.currency.open} />
+          <SettingRow icon="notifications-outline" iconColor={colors.status.savings} label="Notifications" subtitle={`${activeNotifs} of 4 enabled`} onPress={sheets.notifications.open} />
+          <SettingRow icon="shield-checkmark-outline" iconColor={colors.status.savings} label="Security & Privacy" subtitle={hasPin ? (preferences.security.autoLock ? 'PIN lock · Auto-lock on' : 'PIN lock enabled') : 'Tap to set a 4-digit PIN'} onPress={sheets.security.open} />
+          <SettingRow icon="phone-portrait-outline" iconColor={colors.status.savings} label="Vibration & Haptics" subtitle={preferences.haptics.level === 'off' ? 'Off' : `${preferences.haptics.level.charAt(0).toUpperCase() + preferences.haptics.level.slice(1)} strength`} onPress={sheets.haptics.open} isLast />
         </SectionCard>
 
         <SectionCard title="Data & Backup" delay={180}>
           <SettingRow
             icon="cloud-done-outline"
+            iconColor={colors.status.income}
             label="Backup & Sync"
             subtitle={
               preferences.backup.lastTime
@@ -151,23 +153,23 @@ export default function ProfileScreen() {
               </View>
             }
           />
-          <SettingRow icon="download-outline" label="Export Data" subtitle={`${data.txCount} transactions ready`} onPress={sheets.export.open} />
-          <SettingRow icon="cloud-upload-outline" label="Import Data" subtitle="Import from CSV or JSON" onPress={sheets.import.open} />
+          <SettingRow icon="download-outline" iconColor={colors.status.income} label="Export Data" subtitle={`${data.txCount} transactions ready`} onPress={sheets.export.open} />
+          <SettingRow icon="cloud-upload-outline" iconColor={colors.status.income} label="Import Data" subtitle="Import from CSV or JSON" onPress={sheets.import.open} />
           {__DEV__ && (
-            <SettingRow icon="sparkles-outline" label="Load Play Store Demo" subtitle="Populate mock data for screenshots" onPress={confirms.seedData.show} />
+            <SettingRow icon="sparkles-outline" iconColor={colors.status.warning} label="Load Play Store Demo" subtitle="Populate mock data for screenshots" onPress={confirms.seedData.show} />
           )}
           {__DEV__ && screen.hasSnapshot && (
-            <SettingRow icon="refresh-outline" label="Undo Play Store Demo" subtitle="Restore original data state" onPress={confirms.undoData.show} />
+            <SettingRow icon="refresh-outline" iconColor={colors.status.warning} label="Undo Play Store Demo" subtitle="Restore original data state" onPress={confirms.undoData.show} />
           )}
           <SettingRow icon="trash-outline" label="Clear All Data" subtitle="Permanently erase all app data" onPress={confirms.clearData.show} destructive isLast />
         </SectionCard>
 
         <SectionCard title="Support & About" delay={240}>
-          <SettingRow icon="help-circle-outline" label="Help & FAQ Center" subtitle="Answers and email support" onPress={() => router.push('/support')} />
-          <SettingRow icon="chatbubble-ellipses-outline" label="Send Feedback" subtitle="Share ideas or report a bug" onPress={() => router.push('/feedback')} />
-          <SettingRow icon="compass-outline" label="Interactive Guides" subtitle="Replay screen walkthroughs" onPress={sheets.guides.open} />
-          <SettingRow icon="star-outline" label="Rate WhereCash" subtitle="Share your rating & review" onPress={confirms.rate.show} />
-          <SettingRow icon="information-circle-outline" label="About" subtitle={`v${appVersion} · Build ${buildNumber}`} onPress={() => router.push('/about')} isLast />
+          <SettingRow icon="help-circle-outline" iconColor={colors.status.info} label="Help & FAQ Center" subtitle="Answers and email support" onPress={() => router.push('/support')} />
+          <SettingRow icon="chatbubble-ellipses-outline" iconColor={colors.status.info} label="Send Feedback" subtitle="Share ideas or report a bug" onPress={() => router.push('/feedback')} />
+          <SettingRow icon="compass-outline" iconColor={colors.status.info} label="Interactive Guides" subtitle="Replay screen walkthroughs" onPress={sheets.guides.open} />
+          <SettingRow icon="star-outline" iconColor={colors.status.info} label="Rate WhereCash" subtitle="Share your rating & review" onPress={confirms.rate.show} />
+          <SettingRow icon="information-circle-outline" iconColor={colors.status.info} label="About" subtitle={`v${appVersion} · Build ${buildNumber}`} onPress={() => router.push('/about')} isLast />
         </SectionCard>
 
         <Animated.View style={footerAnim}>

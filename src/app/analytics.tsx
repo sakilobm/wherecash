@@ -22,6 +22,7 @@ import { useTheme } from '@hooks/useTheme';
 import { Spacing, Radius, FontFamily } from '@constants/index';
 import { useAnalyticsScreen } from '@features/analytics/hooks/useAnalyticsScreen';
 import { useTutorialStore } from '@features/tutorial/store/tutorialStore';
+import { usePreferencesStore } from '@store/preferencesStore';
 
 // Modular Atomic Components
 import { SectionTitle } from '@components/analytics/SectionTitle';
@@ -46,6 +47,7 @@ export default function AnalyticsScreen() {
   const scrollRef = React.useRef<ScrollView>(null);
   const activeTourId = useTutorialStore((s) => s.activeTourId);
   const currentStepIndex = useTutorialStore((s) => s.currentStepIndex);
+  const smartInsightsEnabled = usePreferencesStore((s) => s.notifPrefs.smartInsights);
 
   React.useEffect(() => {
     if (activeTourId === 'analytics') {
@@ -471,7 +473,7 @@ export default function AnalyticsScreen() {
         )}
 
         {/* Smart financial insight alerts */}
-        {analytics.insights.length > 0 && (
+        {smartInsightsEnabled && analytics.insights.length > 0 && (
           <>
             <SectionTitle title="SMART INSIGHTS" />
             <View style={s.insightsGrid}>
