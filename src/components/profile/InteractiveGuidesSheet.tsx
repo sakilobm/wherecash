@@ -8,7 +8,7 @@
 
 import React from 'react';
 import { View, StyleSheet, Pressable, ScrollView } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { AppText } from '@components/AppText';
 import { useInteractiveGuides } from '@features/tutorial/hooks/useInteractiveGuides';
 import { TOUR_DEFINITIONS } from '@features/tutorial/store/tutorialStore';

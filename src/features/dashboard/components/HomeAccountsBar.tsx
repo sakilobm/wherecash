@@ -13,7 +13,7 @@
 
 import React, { useState, memo } from 'react';
 import { View, ScrollView, StyleSheet, Pressable, Platform } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import Animated, {

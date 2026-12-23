@@ -16,7 +16,7 @@ import { View, ScrollView, StyleSheet, Pressable, Platform } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import { router } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 
 import { useAccountsScreen, PAGE_W } from '@features/accounts/hooks/useAccountsScreen';
 import { AccountCard } from '@components/accounts/AccountCard';

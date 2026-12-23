@@ -3,7 +3,7 @@ import { View, StyleSheet, ActivityIndicator, Text, Dimensions, Pressable, Scrol
 import { LinearGradient } from 'expo-linear-gradient';
 import { BlurView } from 'expo-blur';
 import Animated, { useSharedValue, useAnimatedStyle, withSpring } from 'react-native-reanimated';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { AppText } from '@components/AppText';
 import { Radius, Spacing, BlurConfigs } from '@constants/index';
 import { useTheme } from '@hooks/useTheme';

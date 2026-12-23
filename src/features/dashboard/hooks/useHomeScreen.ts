@@ -10,7 +10,7 @@
 import { useState, useCallback, useMemo, type ComponentProps } from 'react';
 import { router } from 'expo-router';
 import * as Haptics from 'expo-haptics';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { useDashboardData } from './useDashboardData';
 import { useAuthStore } from '@store/authStore';
 import { usePlannedPaymentsStore } from '@store/plannedPaymentsStore';

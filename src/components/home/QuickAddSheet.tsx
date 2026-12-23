@@ -20,7 +20,7 @@ import Animated, {
   useSharedValue, useAnimatedStyle, withTiming, Easing,
 } from 'react-native-reanimated';
 import * as Haptics from 'expo-haptics';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { useQuickAddTransaction } from '@features/transactions/hooks/useQuickAddTransaction';
 import { NUMPAD_KEYS } from '@features/transactions/utils/numpad';
 import { CategoryFormSheet } from '@components/CategoryFormSheet';

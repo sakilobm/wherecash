@@ -10,7 +10,7 @@
 
 import { useState } from 'react';
 import { View, StyleSheet, Pressable, Dimensions } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import Animated, { useSharedValue, useAnimatedStyle, withSpring } from 'react-native-reanimated';
 import * as Haptics from 'expo-haptics';
 import { AppText } from '@components/AppText';

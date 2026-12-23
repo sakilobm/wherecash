@@ -1,7 +1,7 @@
 import React, { memo } from 'react';
 import { View, StyleSheet, Platform } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { AppText } from '@components/AppText';
 import { Radius, Spacing } from '@constants/index';
 import { useTheme } from '@hooks/useTheme';

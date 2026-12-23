@@ -9,7 +9,7 @@ import React, { memo } from 'react';
 import { StyleSheet, Pressable } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { AppText } from '@components/AppText';
 import { useTheme } from '@hooks/useTheme';
 import { triggerAppHaptic } from '@/services/hapticsService';

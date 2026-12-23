@@ -17,7 +17,7 @@ import {
   Gesture,
 } from 'react-native-gesture-handler';
 import * as Haptics from 'expo-haptics';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { AppText } from '@components/AppText';
 import { useTheme } from '@hooks/useTheme';

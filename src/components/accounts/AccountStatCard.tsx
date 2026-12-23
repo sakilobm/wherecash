@@ -8,7 +8,7 @@
 
 import { View, StyleSheet, Platform, Pressable } from 'react-native';
 import type { ComponentProps } from 'react';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { AppText } from '@components/AppText';
 import { Radius } from '@constants/Dimensions';
 import { useTheme } from '@hooks/useTheme';

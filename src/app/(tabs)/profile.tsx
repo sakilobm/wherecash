@@ -16,7 +16,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import * as Haptics from 'expo-haptics';
 import { router } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { ScrollView } from 'react-native';
 import Constants from 'expo-constants';
 import { useProfileScreen } from '@features/profile/hooks/useProfileScreen';

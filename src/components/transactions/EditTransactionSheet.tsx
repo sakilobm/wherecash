@@ -17,7 +17,7 @@ import Animated, {
   useSharedValue, useAnimatedStyle, withTiming, Easing,
 } from 'react-native-reanimated';
 import * as Haptics from 'expo-haptics';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { useEditTransaction } from '@features/transactions/hooks/useEditTransaction';
 import { DatePickerField } from '@components/DatePickerField';
 import { CategoryFormSheet } from '@components/CategoryFormSheet';

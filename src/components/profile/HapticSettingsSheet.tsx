@@ -13,7 +13,7 @@ import { useTheme } from '@hooks/useTheme';
 import { Spacing, Radius } from '@constants/index';
 import { usePreferencesStore, type HapticLevel } from '@store/preferencesStore';
 import { triggerAppHaptic } from '@/services/hapticsService';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { toast } from '@store/toastStore';
 
 const LEVELS: { key: HapticLevel; label: string; desc: string; icon: string }[] = [

@@ -5,7 +5,7 @@ import {
   Pressable,
   Platform,
 } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { AppText } from '@components/AppText';
 import { CategoryIcon } from '@components/CategoryIcon';
 import { useTheme } from '@hooks/useTheme';

@@ -6,7 +6,7 @@
 
 import React, { memo } from 'react';
 import { View, StyleSheet, Pressable } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { format, parseISO } from 'date-fns';
 import { AppText } from '@components/AppText';
 import { useTheme } from '@hooks/useTheme';

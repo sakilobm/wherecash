@@ -8,7 +8,7 @@
 import React from 'react';
 import { View, StyleSheet, Pressable, Platform } from 'react-native';
 import Animated from 'react-native-reanimated';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { AppText } from '@components/AppText';
 import { TourDefinition } from '@features/tutorial/hooks/useTutorialSpotlight';
 import { TourStep } from '@features/tutorial/store/tutorialStore';

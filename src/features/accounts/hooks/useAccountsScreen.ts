@@ -22,7 +22,7 @@ import { useTheme } from '@hooks/useTheme';
 import { toast } from '@store/toastStore';
 import { usePlannedPaymentDraftStore } from '@store/plannedPaymentDraftStore';
 import type { Account, AccountType, CurrencyCode, Transaction } from '@store/types';
-import type { Ionicons } from '@expo/vector-icons';
+import type Ionicons from '@expo/vector-icons/Ionicons';
 
 type IoniconName = ComponentProps<typeof Ionicons>['name'];
 

@@ -8,7 +8,7 @@
 import React from 'react';
 import { View, StyleSheet, Platform } from 'react-native';
 import Animated from 'react-native-reanimated';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { AppText } from '@components/AppText';
 import { SpotlightArea } from '@features/tutorial/store/tutorialStore';
 import { SpotlightStyle } from '@features/tutorial/utils/layout';

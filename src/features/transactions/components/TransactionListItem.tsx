@@ -7,7 +7,7 @@ import { AmountText } from '@components/AmountText';
 import { Spacing, Layout, Radius } from '@constants/index';
 import { useTheme } from '@hooks/useTheme';
 import { format } from 'date-fns';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { useAccountStore } from '@store/accountStore';
 import { useFormatCurrency } from '@hooks/useFormatCurrency';
 import type { TransactionListItemProps } from '../types';

@@ -9,7 +9,7 @@
 
 import React from 'react';
 import { View, StyleSheet, Pressable, Platform } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
 import { AppText } from '@components/AppText';
 import { Radius } from '@constants/Dimensions';

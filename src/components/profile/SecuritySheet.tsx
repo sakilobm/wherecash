@@ -9,7 +9,7 @@
 
 import React, { type ComponentProps } from 'react';
 import { View, StyleSheet, Switch, Pressable } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { AppText } from '@components/AppText';
 import { useTheme } from '@hooks/useTheme';
 import { toast } from '@store/toastStore';

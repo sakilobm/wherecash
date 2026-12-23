@@ -4,7 +4,7 @@ import Animated, {
   useSharedValue, useAnimatedStyle, withSpring, FadeInDown,
 } from 'react-native-reanimated';
 import * as Haptics from 'expo-haptics';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { AppText } from '@components/AppText';
 import { useTheme } from '@hooks/useTheme';
 import { Spacing, Radius } from '@constants/index';

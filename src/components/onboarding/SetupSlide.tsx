@@ -2,7 +2,7 @@ import { useRef } from 'react';
 import { View, Text, TextInput, StyleSheet, Pressable, Platform, Dimensions } from 'react-native';
 import { ScrollView } from 'react-native-gesture-handler';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import Animated, {
   FadeInDown,
   useSharedValue,

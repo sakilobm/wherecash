@@ -2,7 +2,7 @@ import React, { memo } from 'react';
 import { View, StyleSheet, Pressable, Platform } from 'react-native';
 import type { ComponentProps } from 'react';
 import Animated, { FadeInDown, FadeOutLeft } from 'react-native-reanimated';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { AppText } from '@components/AppText';
 import { useTheme } from '@hooks/useTheme';
 import { format, isToday, isYesterday, formatDistanceToNowStrict } from 'date-fns';

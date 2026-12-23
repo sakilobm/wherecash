@@ -10,7 +10,7 @@
 import React from 'react';
 import { View, StyleSheet, Platform } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { AppText } from '@components/AppText';
 import { SwipeableTransactionRow } from './SwipeableTransactionRow';
 import { Radius, Spacing } from '@constants/index';

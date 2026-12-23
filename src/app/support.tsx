@@ -9,7 +9,7 @@
 import React from 'react';
 import { View, StyleSheet, ScrollView, TextInput, Pressable, Platform } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { AppText } from '@components/AppText';
 import { useTheme } from '@hooks/useTheme';
 import { SupportScreenHeader } from '@components/support/SupportScreenHeader';

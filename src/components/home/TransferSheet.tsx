@@ -10,7 +10,7 @@ import Animated, {
   withRepeat, withSequence, FadeIn, FadeOut, ZoomIn,
 } from 'react-native-reanimated';
 import * as Haptics from 'expo-haptics';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { useTransferFunds } from '@features/transactions/hooks/useTransferFunds';
 import { NUMPAD_KEYS } from '@features/transactions/utils/numpad';
 import { AppText } from '@components/AppText';

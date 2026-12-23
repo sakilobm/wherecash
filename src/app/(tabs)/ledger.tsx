@@ -15,7 +15,7 @@ import React, { useState, useEffect } from 'react';
 import { View, StyleSheet, Pressable, Platform, ActivityIndicator } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { AppText } from '@components/AppText';
 import { AppHeader } from '@components/AppHeader';
 import { FAB } from '@components/FAB';

@@ -10,7 +10,7 @@ import {
 } from 'react-native';
 import { ToastContainer } from '@components/Toast';
 import { KeyboardAvoidingSheet } from '@components/KeyboardAvoidingSheet';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import Animated, {
   useSharedValue,
   useAnimatedStyle,

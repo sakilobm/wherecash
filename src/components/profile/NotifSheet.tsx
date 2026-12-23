@@ -11,7 +11,7 @@ import React from 'react';
 import { View, StyleSheet, Switch, Pressable, ScrollView } from 'react-native';
 import { router } from 'expo-router';
 import * as Haptics from 'expo-haptics';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { AppText } from '@components/AppText';
 import { useTheme } from '@hooks/useTheme';
 import { Spacing, Radius } from '@constants/index';
