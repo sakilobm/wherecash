@@ -117,7 +117,7 @@ export const ProfileHero = React.memo(function ProfileHero({
           <View style={s.logoContainer}>
             <Ionicons name="hardware-chip" size={20} color={colors.profileCard.nameColor} style={s.chipIcon} />
             <AppText variant="caption" style={[s.headerTitle, { color: colors.profileCard.nameColor, opacity: 0.8 }]}>
-              WHEREKASH PASS
+              WHERECASH PASS
             </AppText>
           </View>
           <View

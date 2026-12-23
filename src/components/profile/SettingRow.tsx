@@ -1,96 +1,151 @@
+/**
+ * @file SettingRow.tsx
+ * @architecture Presentation Layer — Atomic UI Row
+ * @description Refined, calm settings row for Profile. Uses subtle monochrome
+ *   icon badges (reserving semantic tint strictly for destructive actions) and
+ *   crisp Poppins typography with smooth press feedback.
+ */
+
 import React, { type ComponentProps } from 'react';
 import { View, StyleSheet, Pressable } from 'react-native';
-import Animated, {
-  useSharedValue, useAnimatedStyle, withSpring, FadeInDown,
-} from 'react-native-reanimated';
 import * as Haptics from 'expo-haptics';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { AppText } from '@components/AppText';
 import { useTheme } from '@hooks/useTheme';
-import { Spacing, Radius } from '@constants/index';
+import { Spacing, Radius, FontFamily } from '@constants/index';
 
 type IoniconName = ComponentProps<typeof Ionicons>['name'];
 
 interface Props {
-  icon:       IoniconName;
-  iconColor:  string;
-  label:      string;
-  subtitle?:  string;
-  onPress?:   () => void;
-  right?:     React.ReactNode;
-  isLast?:    boolean;
+  icon: IoniconName;
+  /** Optional semantic color; used only when `destructive` is true or explicitly tinted. */
+  iconColor?: string;
+  label: string;
+  subtitle?: string;
+  onPress?: () => void;
+  right?: React.ReactNode;
+  isLast?: boolean;
+  /** Kept optional for backwards compatibility. */
   animDelay?: number;
+  /** Highlights dangerous actions (e.g. Clear All Data) in soft semantic red. */
+  destructive?: boolean;
 }
 
-export const SettingRow = React.memo(function SettingRow({ icon, iconColor, label, subtitle, onPress, right, isLast, animDelay = 0 }: Props) {
+export const SettingRow = React.memo(function SettingRow({
+  icon,
+  iconColor,
+  label,
+  subtitle,
+  onPress,
+  right,
+  isLast = false,
+  destructive = false,
+}: Props) {
   const { colors, isDark } = useTheme();
-  const scale = useSharedValue(1);
-  const rowAnim = useAnimatedStyle(() => ({
-    transform: [{ scale: scale.value }],
-  }));
 
-  const iconBg     = iconColor + (isDark ? '28' : '1A');
-  const iconBorder = iconColor + '30';
+  const resolvedIconColor = destructive
+    ? colors.status.expense
+    : isDark
+      ? colors.text.primary
+      : '#1E293B';
+
+  const iconBg = destructive
+    ? colors.status.expense + (isDark ? '20' : '12')
+    : isDark
+      ? 'rgba(255,255,255,0.06)'
+      : 'rgba(15,23,42,0.045)';
 
   return (
-    <Animated.View
-      style={[
-        rowAnim,
+    <Pressable
+      onPress={() => {
+        if (onPress) {
+          Haptics.selectionAsync();
+          onPress();
+        }
+      }}
+      accessibilityRole={onPress ? 'button' : undefined}
+      accessibilityLabel={subtitle ? `${label}, ${subtitle}` : label}
+      style={({ pressed }) => [
+        s.row,
         !isLast && {
           borderBottomWidth: StyleSheet.hairlineWidth,
-          borderBottomColor: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.06)',
+          borderBottomColor: isDark
+            ? 'rgba(255,255,255,0.06)'
+            : 'rgba(15,23,42,0.055)',
         },
+        onPress &&
+          pressed && {
+            backgroundColor: isDark
+              ? 'rgba(255,255,255,0.04)'
+              : 'rgba(15,23,42,0.025)',
+          },
       ]}
     >
-      <Pressable
-        onPress={() => { if (onPress) { Haptics.selectionAsync(); onPress(); } }}
-        onPressIn={() => { if (onPress) scale.value = withSpring(0.970, { damping: 16, stiffness: 300 }); }}
-        onPressOut={() => { scale.value = withSpring(1, { damping: 16, stiffness: 300 }); }}
-        style={s.row}
-      >
-        {/* Icon badge */}
-        <View style={[s.iconBox, { backgroundColor: iconBg, borderColor: iconBorder }]}>
-          <Ionicons name={icon} size={18} color={iconColor} />
-        </View>
+      {/* Calm monochrome icon badge */}
+      <View style={[s.iconBox, { backgroundColor: iconBg }]}>
+        <Ionicons name={icon} size={18} color={resolvedIconColor} />
+      </View>
 
-        {/* Text */}
-        <View style={s.body}>
-          <AppText variant="labelLG" color={colors.text.primary} style={s.label}>
-            {label}
+      {/* Text */}
+      <View style={s.body}>
+        <AppText
+          variant="labelLG"
+          color={destructive ? colors.status.expense : colors.text.primary}
+          style={s.label}
+        >
+          {label}
+        </AppText>
+        {subtitle && (
+          <AppText
+            variant="caption"
+            color={colors.text.tertiary}
+            style={s.subtitle}
+          >
+            {subtitle}
           </AppText>
-          {subtitle && (
-            <AppText variant="caption" color={colors.text.tertiary} style={s.subtitle}>
-              {subtitle}
-            </AppText>
-          )}
-        </View>
+        )}
+      </View>
 
-        {/* Right slot */}
-        {right !== undefined ? right : onPress ? (
-          <View style={[s.chevronWrap, { backgroundColor: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.04)' }]}>
-            <Ionicons name="chevron-forward" size={13} color={colors.text.tertiary} />
-          </View>
-        ) : null}
-      </Pressable>
-    </Animated.View>
+      {/* Right slot */}
+      {right !== undefined ? (
+        right
+      ) : onPress ? (
+        <Ionicons
+          name="chevron-forward"
+          size={16}
+          color={colors.text.tertiary}
+        />
+      ) : null}
+    </Pressable>
   );
 });
 
 const s = StyleSheet.create({
   row: {
-    flexDirection: 'row', alignItems: 'center', gap: Spacing['3'],
-    paddingVertical: Spacing['4'] + 2, paddingHorizontal: Spacing['4'],
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing['3'] + 2,
+    paddingVertical: Spacing['3'] + 3,
+    paddingHorizontal: Spacing['4'],
   },
   iconBox: {
-    width: 42, height: 42, borderRadius: 13,
-    alignItems: 'center', justifyContent: 'center',
-    flexShrink: 0, borderWidth: 1,
+    width: 38,
+    height: 38,
+    borderRadius: Radius.md - 2,
+    alignItems: 'center',
+    justifyContent: 'center',
+    flexShrink: 0,
   },
-  body: { flex: 1, gap: 2 },
-  label: { fontWeight: '600', letterSpacing: -0.1 },
-  subtitle: { fontSize: 12, marginTop: 1 },
-  chevronWrap: {
-    width: 26, height: 26, borderRadius: 8,
-    alignItems: 'center', justifyContent: 'center', flexShrink: 0,
+  body: { flex: 1, gap: 1 },
+  label: {
+    fontFamily: FontFamily.medium,
+    fontSize: 15,
+    lineHeight: 20,
+    letterSpacing: -0.1,
+  },
+  subtitle: {
+    fontFamily: FontFamily.regular,
+    fontSize: 12,
+    lineHeight: 16,
   },
 });

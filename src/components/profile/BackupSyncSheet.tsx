@@ -30,9 +30,10 @@ import {
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { LinearGradient } from 'expo-linear-gradient';
 import * as Haptics from 'expo-haptics';
+import ReAnimated, { FadeInDown, FadeIn } from 'react-native-reanimated';
 import { AppText } from '@components/AppText';
 import { useTheme } from '@hooks/useTheme';
-import { Spacing, Radius } from '@constants/index';
+import { Spacing, Radius, FontFamily } from '@constants/index';
 import { toast } from '@store/toastStore';
 
 // Stores
@@ -95,6 +96,8 @@ export function BackupSyncSheet({ onClose }: Props) {
   const [snapshots, setSnapshots] = useState<BackupSnapshot[]>([]);
   const [loadingSnapshots, setLoadingSnapshots] = useState(false);
   const [showRestoreArea, setShowRestoreArea] = useState(false);
+  const [showDetails, setShowDetails] = useState(false);
+  const [hasLoadedSnapshots, setHasLoadedSnapshots] = useState(false);
   const [restorePayload, setRestorePayload] = useState('');
   const [activeActionFile, setActiveActionFile] = useState<string | null>(null);
   const [confirmModal, setConfirmModal] = useState<{
@@ -131,6 +134,7 @@ export function BackupSyncSheet({ onClose }: Props) {
     try {
       const list = await listLocalBackups();
       setSnapshots(list);
+      setHasLoadedSnapshots(true);
     } catch (err) {
       console.warn('Failed to load snapshots:', err);
     } finally {
@@ -138,9 +142,16 @@ export function BackupSyncSheet({ onClose }: Props) {
     }
   }, []);
 
-  useEffect(() => {
-    refreshSnapshots();
-  }, [refreshSnapshots]);
+  const handleToggleDetails = useCallback(() => {
+    Haptics.selectionAsync();
+    setShowDetails((prev) => {
+      const next = !prev;
+      if (next && !hasLoadedSnapshots) {
+        refreshSnapshots();
+      }
+      return next;
+    });
+  }, [hasLoadedSnapshots, refreshSnapshots]);
 
   // ── Pulse animation on status dot ─────────────────────────────────────────────
   useEffect(() => {
@@ -499,131 +510,214 @@ export function BackupSyncSheet({ onClose }: Props) {
       </View>
 
       {/* ═══════════════════════════════════════════════════════════════════════
-          SECTION: SAVED LOCAL SNAPSHOTS (USER FAVORITE FEATURE)
+          PROGRESSIVE DISCLOSURE: MORE DETAILS (SNAPSHOTS & DATABASE STATS)
          ═══════════════════════════════════════════════════════════════════════ */}
-      <View style={s.section}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingRight: 4 }}>
-          <AppText variant="labelSM" color={colors.text.tertiary} style={s.sectionTitle}>
-            LOCAL SNAPSHOTS (TOP {MAX_RETAINED_SNAPSHOTS})
+      <Pressable
+        onPress={handleToggleDetails}
+        accessibilityRole="button"
+        accessibilityState={{ expanded: showDetails }}
+        style={({ pressed }) => [
+          {
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: Spacing['3'],
+            paddingHorizontal: Spacing['4'],
+            paddingVertical: Spacing['3'] + 2,
+            borderRadius: Radius.xl,
+            borderWidth: 1,
+            backgroundColor: cardBg,
+            borderColor: showDetails
+              ? (isDark ? colors.brand.secondary : colors.brand.accent) + '55'
+              : isDark
+                ? 'rgba(255,255,255,0.08)'
+                : 'rgba(15,23,42,0.07)',
+            opacity: pressed ? 0.85 : 1,
+            marginBottom: showDetails ? 0 : Spacing['1'],
+          },
+        ]}
+      >
+        <View
+          style={{
+            width: 36,
+            height: 36,
+            borderRadius: Radius.md - 2,
+            alignItems: 'center',
+            justifyContent: 'center',
+            backgroundColor: (isDark ? colors.brand.secondary : colors.brand.accent) + (isDark ? '20' : '12'),
+          }}
+        >
+          <Ionicons
+            name="analytics-outline"
+            size={18}
+            color={isDark ? colors.brand.secondary : colors.brand.accent}
+          />
+        </View>
+        <View style={{ flex: 1, gap: 1 }}>
+          <AppText variant="labelMD" color={colors.text.primary} style={{ fontFamily: FontFamily.semiBold, fontSize: 14 }}>
+            {showDetails ? 'Hide Details' : 'More Details'}
           </AppText>
-          <Pressable onPress={refreshSnapshots} hitSlop={10}>
-            <Ionicons name="refresh-outline" size={13} color={colors.text.tertiary} />
-          </Pressable>
+          <AppText variant="caption" color={colors.text.secondary}>
+            {totalRecords} records · {hasLoadedSnapshots ? `${snapshots.length} snapshots` : 'Tap to load snapshots'}
+          </AppText>
         </View>
+        <Ionicons
+          name={showDetails ? 'chevron-up' : 'chevron-down'}
+          size={18}
+          color={showDetails ? (isDark ? colors.brand.secondary : colors.brand.accent) : colors.text.tertiary}
+        />
+      </Pressable>
 
-        {snapshots.length === 0 ? (
-          <View style={[s.emptySnapshotsCard, { backgroundColor: cardBg, borderColor: colors.glass.border }]}>
-            <Ionicons name="file-tray-outline" size={24} color={colors.text.tertiary} />
-            <AppText variant="bodySM" color={colors.text.secondary} align="center">
-              No saved snapshots found yet
-            </AppText>
-            <AppText variant="caption" color={colors.text.tertiary} align="center">
-              Tap "Backup Database Now" above to generate your first physical snapshot.
-            </AppText>
-          </View>
-        ) : (
-          snapshots.map((snap, idx) => (
-            <View
-              key={snap.fileName}
-              style={[
-                s.snapshotCard,
-                {
-                  backgroundColor: cardBg,
-                  borderColor: idx === 0 ? colors.brand.primary + '30' : colors.glass.border,
-                },
-              ]}
-            >
-              <View style={s.snapshotTop}>
-                <View style={[s.snapIconCircle, { backgroundColor: colors.brand.primary + '15' }]}>
-                  <Ionicons name="document-text-outline" size={16} color={colors.brand.primary} />
-                </View>
-                <View style={{ flex: 1, gap: 1 }}>
-                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                    <AppText style={{ fontSize: 13, fontWeight: '700', color: colors.text.primary }} numberOfLines={1}>
-                      {snap.formattedDate}
-                    </AppText>
-                    {idx === 0 && (
-                      <View style={[s.latestBadge, { backgroundColor: colors.status.income + '18' }]}>
-                        <AppText style={{ fontSize: 8, fontWeight: '800', color: colors.status.income }}>LATEST</AppText>
+      {showDetails && (
+        <>
+          {/* ═══════════════════════════════════════════════════════════════════════
+              SECTION: SAVED LOCAL SNAPSHOTS (STAGGERED ENTRANCE)
+             ═══════════════════════════════════════════════════════════════════════ */}
+          <ReAnimated.View entering={FadeInDown.duration(240)} style={s.section}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingRight: 4 }}>
+              <AppText variant="labelSM" color={colors.text.tertiary} style={s.sectionTitle}>
+                LOCAL SNAPSHOTS (TOP {MAX_RETAINED_SNAPSHOTS})
+              </AppText>
+              <Pressable onPress={refreshSnapshots} hitSlop={10}>
+                <Ionicons name="refresh-outline" size={14} color={colors.text.tertiary} />
+              </Pressable>
+            </View>
+
+            {loadingSnapshots ? (
+              <ReAnimated.View
+                entering={FadeIn.duration(200)}
+                style={[
+                  s.emptySnapshotsCard,
+                  { backgroundColor: cardBg, borderColor: colors.glass.border, flexDirection: 'row', gap: Spacing['3'], paddingVertical: Spacing['5'] },
+                ]}
+              >
+                <ActivityIndicator size="small" color={isDark ? colors.brand.secondary : colors.brand.accent} />
+                <AppText variant="bodySM" color={colors.text.secondary}>
+                  Loading local snapshots…
+                </AppText>
+              </ReAnimated.View>
+            ) : snapshots.length === 0 ? (
+              <ReAnimated.View
+                entering={FadeInDown.duration(260)}
+                style={[s.emptySnapshotsCard, { backgroundColor: cardBg, borderColor: colors.glass.border }]}
+              >
+                <Ionicons name="file-tray-outline" size={24} color={colors.text.tertiary} />
+                <AppText variant="bodySM" color={colors.text.secondary} align="center">
+                  No saved snapshots found yet
+                </AppText>
+                <AppText variant="caption" color={colors.text.tertiary} align="center">
+                  Tap "Backup Database Now" above to generate your first physical snapshot.
+                </AppText>
+              </ReAnimated.View>
+            ) : (
+              snapshots.map((snap, idx) => (
+                <ReAnimated.View
+                  key={snap.fileName}
+                  entering={FadeInDown.delay(idx * 65).duration(280).springify().damping(20)}
+                  style={[
+                    s.snapshotCard,
+                    {
+                      backgroundColor: cardBg,
+                      borderColor: idx === 0 ? colors.brand.primary + '30' : colors.glass.border,
+                    },
+                  ]}
+                >
+                  <View style={s.snapshotTop}>
+                    <View style={[s.snapIconCircle, { backgroundColor: colors.brand.primary + '15' }]}>
+                      <Ionicons name="document-text-outline" size={16} color={colors.brand.primary} />
+                    </View>
+                    <View style={{ flex: 1, gap: 1 }}>
+                      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                        <AppText style={{ fontSize: 13, fontFamily: FontFamily.bold, color: colors.text.primary }} numberOfLines={1}>
+                          {snap.formattedDate}
+                        </AppText>
+                        {idx === 0 && (
+                          <View style={[s.latestBadge, { backgroundColor: colors.status.income + '18' }]}>
+                            <AppText style={{ fontSize: 9, fontFamily: FontFamily.extraBold, color: colors.status.income }}>LATEST</AppText>
+                          </View>
+                        )}
                       </View>
-                    )}
+                      <AppText variant="caption" color={colors.text.tertiary}>
+                        {snap.recordCount} records · {snap.sizeFormatted} · v{snap.version}
+                      </AppText>
+                    </View>
                   </View>
-                  <AppText variant="caption" color={colors.text.tertiary}>
-                    {snap.recordCount} records · {snap.sizeFormatted} · v{snap.version}
-                  </AppText>
-                </View>
-              </View>
 
-              {/* Quick Action Buttons */}
-              <View style={[s.snapshotActionsRow, { borderTopColor: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.04)' }]}>
-                <Pressable
-                  onPress={() => handleRestoreSnapshot(snap)}
-                  disabled={activeActionFile === snap.fileName}
-                  style={({ pressed }) => [s.snapBtn, { opacity: pressed ? 0.7 : 1 }]}
+                  {/* Quick Action Buttons */}
+                  <View style={[s.snapshotActionsRow, { borderTopColor: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.04)' }]}>
+                    <Pressable
+                      onPress={() => handleRestoreSnapshot(snap)}
+                      disabled={activeActionFile === snap.fileName}
+                      style={({ pressed }) => [s.snapBtn, { opacity: pressed ? 0.7 : 1 }]}
+                    >
+                      <Ionicons name="refresh-circle-outline" size={14} color={colors.status.income} />
+                      <AppText style={{ fontSize: 11.5, fontFamily: FontFamily.bold, color: colors.status.income }}>
+                        Restore
+                      </AppText>
+                    </Pressable>
+
+                    <View style={[s.snapActionDivider, { backgroundColor: colors.glass.border }]} />
+
+                    <Pressable
+                      onPress={() => handleShareSnapshot(snap)}
+                      disabled={activeActionFile === snap.fileName}
+                      style={({ pressed }) => [s.snapBtn, { opacity: pressed ? 0.7 : 1 }]}
+                    >
+                      <Ionicons name="share-outline" size={13} color={colors.brand.primary} />
+                      <AppText style={{ fontSize: 11.5, fontFamily: FontFamily.semiBold, color: colors.brand.primary }}>
+                        Share / Save
+                      </AppText>
+                    </Pressable>
+
+                    <View style={[s.snapActionDivider, { backgroundColor: colors.glass.border }]} />
+
+                    <Pressable
+                      onPress={() => handleDeleteSnapshot(snap)}
+                      disabled={activeActionFile === snap.fileName}
+                      style={({ pressed }) => [s.snapBtn, { opacity: pressed ? 0.7 : 1 }]}
+                    >
+                      <Ionicons name="trash-outline" size={13} color={colors.status.expense} />
+                      <AppText style={{ fontSize: 11.5, fontFamily: FontFamily.semiBold, color: colors.status.expense }}>
+                        Delete
+                      </AppText>
+                    </Pressable>
+                  </View>
+                </ReAnimated.View>
+              ))
+            )}
+          </ReAnimated.View>
+
+          {/* ═══════════════════════════════════════════════════════════════════════
+              SECTION: DATABASE STATS GRID (STAGGERED ENTRANCE)
+             ═══════════════════════════════════════════════════════════════════════ */}
+          <ReAnimated.View entering={FadeInDown.delay(90).duration(260)} style={s.section}>
+            <AppText variant="labelSM" color={colors.text.tertiary} style={s.sectionTitle}>
+              ACTIVE DATABASE TOTALS
+            </AppText>
+            <View style={s.statsGrid}>
+              {STATS.map((stat, i) => (
+                <ReAnimated.View
+                  key={stat.label}
+                  entering={FadeInDown.delay(110 + i * 45).duration(260).springify().damping(20)}
+                  style={[s.statCard, { backgroundColor: cardBg, borderColor: colors.glass.border }]}
                 >
-                  <Ionicons name="refresh-circle-outline" size={14} color={colors.status.income} />
-                  <AppText style={{ fontSize: 11, fontWeight: '700', color: colors.status.income }}>
-                    Restore
-                  </AppText>
-                </Pressable>
-
-                <View style={[s.snapActionDivider, { backgroundColor: colors.glass.border }]} />
-
-                <Pressable
-                  onPress={() => handleShareSnapshot(snap)}
-                  disabled={activeActionFile === snap.fileName}
-                  style={({ pressed }) => [s.snapBtn, { opacity: pressed ? 0.7 : 1 }]}
-                >
-                  <Ionicons name="share-outline" size={13} color={colors.brand.primary} />
-                  <AppText style={{ fontSize: 11, fontWeight: '600', color: colors.brand.primary }}>
-                    Share / Save
-                  </AppText>
-                </Pressable>
-
-                <View style={[s.snapActionDivider, { backgroundColor: colors.glass.border }]} />
-
-                <Pressable
-                  onPress={() => handleDeleteSnapshot(snap)}
-                  disabled={activeActionFile === snap.fileName}
-                  style={({ pressed }) => [s.snapBtn, { opacity: pressed ? 0.7 : 1 }]}
-                >
-                  <Ionicons name="trash-outline" size={13} color={colors.status.expense} />
-                  <AppText style={{ fontSize: 11, fontWeight: '600', color: colors.status.expense }}>
-                    Delete
-                  </AppText>
-                </Pressable>
-              </View>
+                  <View style={[s.statAccent, { backgroundColor: STAT_COLORS[i] }]} />
+                  <View style={s.statContent}>
+                    <View style={[s.statIconWrap, { backgroundColor: STAT_COLORS[i] + '14' }]}>
+                      <Ionicons name={stat.icon} size={14} color={STAT_COLORS[i]} />
+                    </View>
+                    <AppText variant="headingMD" color={colors.text.primary} style={{ fontFamily: FontFamily.extraBold, fontSize: 17 }}>
+                      {stat.count}
+                    </AppText>
+                    <AppText variant="caption" color={colors.text.tertiary} style={{ fontSize: 10.5 }}>
+                      {stat.label}
+                    </AppText>
+                  </View>
+                </ReAnimated.View>
+              ))}
             </View>
-          ))
-        )}
-      </View>
-
-      {/* ═══════════════════════════════════════════════════════════════════════
-          SECTION: DATABASE STATS GRID
-         ═══════════════════════════════════════════════════════════════════════ */}
-      <View style={s.section}>
-        <AppText variant="labelSM" color={colors.text.tertiary} style={s.sectionTitle}>
-          ACTIVE DATABASE TOTALS
-        </AppText>
-        <View style={s.statsGrid}>
-          {STATS.map((stat, i) => (
-            <View key={stat.label} style={[s.statCard, { backgroundColor: cardBg, borderColor: colors.glass.border }]}>
-              <View style={[s.statAccent, { backgroundColor: STAT_COLORS[i] }]} />
-              <View style={s.statContent}>
-                <View style={[s.statIconWrap, { backgroundColor: STAT_COLORS[i] + '14' }]}>
-                  <Ionicons name={stat.icon} size={14} color={STAT_COLORS[i]} />
-                </View>
-                <AppText variant="headingMD" color={colors.text.primary} style={{ fontWeight: '800', fontSize: 17 }}>
-                  {stat.count}
-                </AppText>
-                <AppText variant="caption" color={colors.text.tertiary} style={{ fontSize: 10 }}>
-                  {stat.label}
-                </AppText>
-              </View>
-            </View>
-          ))}
-        </View>
-      </View>
+          </ReAnimated.View>
+        </>
+      )}
 
       {/* ═══════════════════════════════════════════════════════════════════════
           SECTION: RESTORE & EXTERNAL EXPORT
