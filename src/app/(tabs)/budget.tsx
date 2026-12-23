@@ -7,7 +7,7 @@ import { AppHeader } from '@components/AppHeader';
 import { AppText } from '@components/AppText';
 import { FAB } from '@components/FAB';
 import { useTheme } from '@hooks/useTheme';
-import { Spacing, Layout, Radius } from '@constants/index';
+import { Spacing, Layout, Radius, FontFamily } from '@constants/index';
 import { useBudgetScreen, FILTER_CATEGORIES } from '@features/budget/hooks/useBudgetScreen';
 import { BudgetOverviewHero } from '@features/budget/components/BudgetOverviewHero';
 import { BudgetSegmentedTabs } from '@features/budget/components/BudgetSegmentedTabs';
@@ -141,5 +141,5 @@ const s = StyleSheet.create({
   tabContent: { gap: Spacing['3'] },
   categoryFilterBar: { paddingVertical: Spacing['1'], gap: Spacing['2'] },
   filterChip: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 11, paddingVertical: 6, borderRadius: Radius.lg, borderWidth: 1, marginRight: 2 },
-  filterChipText: { fontSize: 12, fontWeight: '700' },
+  filterChipText: { fontSize: 12, fontFamily: FontFamily.bold },
 });

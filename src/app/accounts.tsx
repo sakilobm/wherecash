@@ -31,7 +31,7 @@ import { ConfirmModal } from '@components/ConfirmModal';
 import { AppText } from '@components/AppText';
 import { useTheme } from '@hooks/useTheme';
 import { useFormatCurrency } from '@hooks/useFormatCurrency';
-import { Spacing } from '@constants/index';
+import { Spacing, FontFamily } from '@constants/index';
 
 export default function AccountsScreen() {
   const { colors } = useTheme();
@@ -54,7 +54,7 @@ export default function AccountsScreen() {
             <Ionicons name="chevron-back" size={24} color={colors.text.primary} />
           </Pressable>
           <View style={s.headerCenter}>
-            <AppText variant="headingMD" style={{ color: colors.text.primary, fontWeight: '800' }}>
+            <AppText variant="headingMD" style={{ color: colors.text.primary, fontFamily: FontFamily.extraBold }}>
               My Accounts
             </AppText>
             <AppText variant="caption" style={{ color: colors.text.secondary }}>
@@ -62,7 +62,7 @@ export default function AccountsScreen() {
             </AppText>
           </View>
           <Pressable onPress={() => handlers.add()} style={({ pressed }) => [s.addBtn, { backgroundColor: accColor, opacity: pressed ? 0.8 : 1 }]}>
-            <Ionicons name="add" size={22} color="#FFFFFF" />
+            <Ionicons name="add" size={22} color={colors.brand.onPrimary} />
           </Pressable>
         </View>
 
@@ -171,7 +171,7 @@ const s = StyleSheet.create({
   heroEmpty: { paddingTop: 30, paddingBottom: 28 },
   heroBalance: {
     fontSize: 36,
-    fontWeight: '800',
+    fontFamily: FontFamily.extraBold,
     lineHeight: 46,
     paddingVertical: 4,
     paddingHorizontal: 12,

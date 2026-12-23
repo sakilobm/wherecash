@@ -22,6 +22,7 @@ import { FAB } from '@components/FAB';
 import { useTheme } from '@hooks/useTheme';
 import { useFormatCurrency } from '@hooks/useFormatCurrency';
 import { Spacing, Layout, Radius } from '@constants/Dimensions';
+import { FontFamily } from '@constants/Typography';
 import { useLedgerScreen } from '@features/ledger/hooks/useLedgerScreen';
 import { SegmentedControl } from '@features/ledger/components/SegmentedControl';
 import { SettleUpHero } from '@features/ledger/components/SettleUpHero';
@@ -105,7 +106,7 @@ export default function LedgerScreen() {
                 borderColor: colors.glass.border,
               }]}>
                 <Ionicons name="arrow-back-outline" size={13} color={colors.text.tertiary} />
-                <AppText variant="caption" color={colors.text.tertiary} style={{ fontWeight: '500', fontSize: 11 }}>
+                <AppText variant="caption" color={colors.text.tertiary} style={{ fontFamily: FontFamily.medium, fontSize: 12 }}>
                   Swipe left to settle or delete · Tap for details
                 </AppText>
               </View>
@@ -154,7 +155,7 @@ export default function LedgerScreen() {
                             <View style={s.loanItemHeader}>
                               <View style={[s.loanDot, { backgroundColor: loan.color }]} />
                               <View style={{ flex: 1 }}>
-                                <AppText variant="bodySM" color={colors.text.primary} style={{ fontWeight: '700' }}>
+                                <AppText variant="bodySM" color={colors.text.primary} style={{ fontFamily: FontFamily.bold }}>
                                   {loan.name}
                                 </AppText>
                                 <AppText variant="caption" color={colors.text.tertiary}>
@@ -162,7 +163,7 @@ export default function LedgerScreen() {
                                 </AppText>
                               </View>
                               <View style={{ alignItems: 'flex-end' }}>
-                                <AppText variant="bodySM" color={colors.text.primary} style={{ fontWeight: '700' }}>
+                                <AppText variant="bodySM" color={colors.text.primary} style={{ fontFamily: FontFamily.bold }}>
                                   {symbol}{loan.emiAmount.toLocaleString()}
                                 </AppText>
                                 <AppText variant="caption" color={colors.text.tertiary}>
@@ -179,7 +180,7 @@ export default function LedgerScreen() {
                                 <AppText variant="caption" color={colors.text.tertiary} style={s.loanItemProgressLabel}>
                                   {loan.completedPayments} of {loan.totalPayments} paid
                                 </AppText>
-                                <AppText variant="caption" color={statusColor} style={{ fontWeight: '600' }}>
+                                <AppText variant="caption" color={statusColor} style={{ fontFamily: FontFamily.semiBold }}>
                                   {isLate ? `${Math.abs(days)}d late` : days === 0 ? 'Due today' : `Due in ${days}d`}
                                 </AppText>
                               </View>
@@ -306,11 +307,11 @@ const s = StyleSheet.create({
     borderRadius: 2,
   },
   loanItemProgressLabel: {
-    fontSize: 11,
+    fontSize: 12,
   },
   listSection: { gap: Spacing['4'] },
   sectionBlock: { gap: Spacing['2'] },
-  sectionLabel: { fontSize: 11, letterSpacing: 1, marginBottom: Spacing['1'] },
+  sectionLabel: { fontSize: 12, letterSpacing: 1, marginBottom: Spacing['1'] },
 
   swipeHint: {
     flexDirection: 'row', alignItems: 'center', gap: 6,

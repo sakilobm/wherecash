@@ -24,7 +24,7 @@ import { useSplashStore } from '@store/splashStore';
 import { useNotificationStore } from '@store/notificationStore';
 import { getAvatar } from '@constants/avatars';
 import { useTheme } from '@hooks/useTheme';
-import { Spacing, Layout } from '@constants/index';
+import { Spacing, Layout, FontFamily } from '@constants/index';
 
 import { AppText } from '@components/AppText';
 import { EmptyState } from '@components/EmptyState';
@@ -107,6 +107,9 @@ export default function HomeScreen() {
               Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
               router.push('/notifications');
             }}
+            hitSlop={8}
+            accessibilityRole="button"
+            accessibilityLabel={unreadCount > 0 ? `Notifications, ${unreadCount} unread` : 'Notifications'}
             style={({ pressed }) => [
               s.bellBtn,
               {
@@ -212,5 +215,5 @@ const s = StyleSheet.create({
   greetingName: { lineHeight: 26 },
   bellBtn: { width: 40, height: 40, borderRadius: 20, borderWidth: 1, alignItems: 'center', justifyContent: 'center', position: 'relative' },
   bellBadge: { position: 'absolute', top: -1, right: -1, minWidth: 16, height: 16, borderRadius: 8, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 2, borderWidth: 1.5 },
-  bellBadgeText: { fontSize: 8, fontWeight: '900', lineHeight: 10, textAlign: 'center', color: '#FFFFFF', includeFontPadding: false },
+  bellBadgeText: { fontSize: 9, fontFamily: FontFamily.extraBold, lineHeight: 11, textAlign: 'center', color: '#FFFFFF', includeFontPadding: false },
 });

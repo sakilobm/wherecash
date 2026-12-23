@@ -27,6 +27,7 @@ import { FeatureSlide } from '@components/onboarding/FeatureSlide';
 import { SetupSlide } from '@components/onboarding/SetupSlide';
 import { AppText } from '@components/AppText';
 import { useTheme } from '@hooks/useTheme';
+import { FontFamily } from '@constants/Typography';
 import { useSplashStore } from '@store/splashStore';
 
 const { width: SW } = Dimensions.get('window');
@@ -187,7 +188,7 @@ export default function OnboardingScreen() {
               <Ionicons name="shield-checkmark-outline" size={13} color={colors.text.tertiary} />
               <AppText variant="caption" color={colors.text.tertiary} align="center">
                 Your data stays{' '}
-                <AppText variant="caption" style={{ color: accentColor, fontWeight: '700' }}>
+                <AppText variant="caption" style={{ color: accentColor, fontFamily: FontFamily.bold }}>
                   100% on-device
                 </AppText>
                 . No account required.
@@ -228,7 +229,7 @@ const s = StyleSheet.create({
       android: { elevation: 6 },
     }),
   },
-  brandName: { fontSize: 18, fontWeight: '800', letterSpacing: -0.3 },
+  brandName: { fontSize: 18, fontFamily: FontFamily.extraBold, letterSpacing: -0.3 },
   skipBtn:   { flexDirection: 'row', alignItems: 'center', gap: 2, paddingHorizontal: 4, paddingVertical: 6 },
 
   // Carousel
@@ -250,7 +251,7 @@ const s = StyleSheet.create({
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
     height: 54, gap: 10, borderRadius: 17,
   },
-  ctaLabel: { fontSize: 16, fontWeight: '800', letterSpacing: -0.2 },
+  ctaLabel: { fontSize: 16, fontFamily: FontFamily.extraBold, letterSpacing: -0.2 },
 
   termsRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
 });

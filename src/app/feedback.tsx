@@ -30,7 +30,7 @@ export default function FeedbackScreen() {
   const { data, state, handlers } = useFeedbackScreen();
   const accent = isDark ? colors.brand.secondary : colors.brand.accent;
   const cardBg = isDark ? colors.background.tertiary : colors.surface.sheet;
-  const inputBg = isDark ? 'rgba(255,255,255,0.05)' : '#F3F4F8';
+  const inputBg = isDark ? 'rgba(255,255,255,0.05)' : colors.surface.input;
 
   return (
     <SafeAreaView style={[s.safe, { backgroundColor: colors.background.primary }]} edges={['top', 'bottom']}>

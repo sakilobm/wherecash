@@ -15,6 +15,7 @@ import { router } from 'expo-router';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { AppText } from '@components/AppText';
 import { useTheme } from '@hooks/useTheme';
+import { FontFamily } from '@constants/Typography';
 import { NotificationHeader } from '@components/notifications/NotificationHeader';
 import { NotificationTabBar } from '@components/notifications/NotificationTabBar';
 import { NotificationCard } from '@components/notifications/NotificationCard';
@@ -95,7 +96,7 @@ export default function NotificationsScreen() {
                   {screen.notifications.length} notification{screen.notifications.length !== 1 ? 's' : ''}
                 </AppText>
                 <Pressable onPress={screen.handlers.clearAll} hitSlop={8}>
-                  <AppText variant="caption" style={{ color: colors.status.expense, fontWeight: '700' }}>
+                  <AppText variant="caption" style={{ color: colors.status.expense, fontFamily: FontFamily.bold }}>
                     Clear All
                   </AppText>
                 </Pressable>

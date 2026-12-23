@@ -41,7 +41,7 @@ import { AppText } from '@components/AppText';
 import { useTheme } from '@hooks/useTheme';
 import { toast } from '@store/toastStore';
 import { CURRENCY_SYMBOLS } from '@store/types';
-import { Spacing, Radius, Layout } from '@constants/index';
+import { Spacing, Radius, Layout, FontFamily } from '@constants/index';
 
 function useEntrance(delay: number) {
   const opacity = useSharedValue(0);
@@ -109,7 +109,7 @@ export default function ProfileScreen() {
           <SettingRow animDelay={0} icon="wallet-outline" iconColor={colors.brand.primary} label="Manage Accounts" subtitle="Add, edit, or delete accounts" onPress={() => router.push('/accounts')} />
           <SettingRow animDelay={40} icon="grid-outline" iconColor={colors.status.income} label="Manage Categories" subtitle="Create & customize spending categories" onPress={() => router.push('/categories')} />
           <SettingRow animDelay={80} icon="notifications-outline" iconColor={colors.brand.accentWarm} label="Notifications" subtitle={`${activeNotifs} of 4 enabled`} onPress={sheets.notifications.open} />
-          <SettingRow animDelay={100} icon="analytics-outline" iconColor="#38BDF8" label="Analytics & Insights" subtitle="Charts, trends & growth metrics" onPress={() => router.push('/analytics')} />
+          <SettingRow animDelay={100} icon="analytics-outline" iconColor={colors.status.info} label="Analytics & Insights" subtitle="Charts, trends & growth metrics" onPress={() => router.push('/analytics')} />
           <SettingRow animDelay={120} icon="globe-outline" iconColor={colors.status.info} label="Currency & Region" subtitle={`${data.user?.currency ?? 'USD'} · ${CURRENCY_SYMBOLS[data.user?.currency ?? 'USD']}`} onPress={sheets.currency.open} />
           <SettingRow animDelay={160} icon="shield-checkmark-outline" iconColor={colors.status.expense} label="Security & Privacy" subtitle={preferences.security.biometric ? 'Biometrics on' : 'PIN only'} onPress={sheets.security.open} />
           <SettingRow animDelay={200} icon="phone-portrait-outline" iconColor={colors.brand.secondary} label="Vibration & Haptics" subtitle={preferences.haptics.level === 'off' ? 'Off' : `${preferences.haptics.level.charAt(0).toUpperCase() + preferences.haptics.level.slice(1)} strength`} onPress={sheets.haptics.open} isLast />
@@ -144,8 +144,8 @@ export default function ProfileScreen() {
                     color: preferences.backup.autoEnabled
                       ? colors.status.income
                       : colors.text.tertiary,
-                    fontSize: 10,
-                    fontWeight: '700',
+                    fontSize: 10.5,
+                    fontFamily: FontFamily.bold,
                   }}
                 >
                   {preferences.backup.autoEnabled ? 'ON' : 'OFF'}
