@@ -3,6 +3,7 @@ import { TextStyle } from 'react-native';
 import { AppText } from './AppText';
 import { Typography } from '@constants/index';
 import { useTheme } from '@hooks/useTheme';
+import { usePreferencesStore } from '@store/preferencesStore';
 import { CURRENCY_SYMBOLS, type CurrencyCode, type TransactionType } from '@store/types';
 
 interface AmountTextProps {
@@ -23,6 +24,7 @@ export const AmountText = memo(function AmountText({
   style,
 }: AmountTextProps) {
   const { colors } = useTheme();
+  const hideBalance = usePreferencesStore((s) => s.hideBalance);
   const symbol = CURRENCY_SYMBOLS[currency];
   const absAmount = Math.abs(amount);
   const formatted = absAmount.toLocaleString('en-US', {
@@ -42,7 +44,7 @@ export const AmountText = memo(function AmountText({
 
   return (
     <AppText variant={variant} color={color} style={style}>
-      {sign}{symbol}{formatted}
+      {hideBalance ? `${symbol}••••` : `${sign}${symbol}${formatted}`}
     </AppText>
   );
 });

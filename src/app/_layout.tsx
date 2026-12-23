@@ -10,6 +10,7 @@ import { useNotificationStore } from '@store/notificationStore';
 import { useSplashStore } from '@store/splashStore';
 import { SplashOverlay } from '@components/SplashOverlay';
 import { LoadingOverlay } from '@components/LoadingOverlay';
+import { AppLockOverlay } from '@components/security/AppLockOverlay';
 import { ToastContainer } from '@components/Toast';
 import { TutorialSpotlightModal } from '@components/tutorial/TutorialSpotlightModal';
 import { useTutorialStore } from '@features/tutorial/store/tutorialStore';
@@ -119,6 +120,7 @@ export default function RootLayout() {
       <ToastContainer />
       <TutorialSpotlightModal />
       <LoadingOverlay />
+      <AppLockOverlay />
 
       {(!appReady || showSplash) && (
         <SplashOverlay

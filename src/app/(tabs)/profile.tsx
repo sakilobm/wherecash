@@ -28,7 +28,6 @@ import { CurrencySheet } from '@components/profile/CurrencySheet';
 import { NotifSheet } from '@components/profile/NotifSheet';
 import { SecuritySheet } from '@components/profile/SecuritySheet';
 import { ExportSheet } from '@components/profile/ExportSheet';
-import { HelpSheet } from '@components/profile/HelpSheet';
 import { HapticSettingsSheet } from '@components/profile/HapticSettingsSheet';
 import { BackupSyncSheet } from '@components/profile/BackupSyncSheet';
 import { ImportSheet } from '@components/profile/ImportSheet';
@@ -36,6 +35,7 @@ import { InteractiveGuidesSheet } from '@components/profile/InteractiveGuidesShe
 import { RateWhereCashModal } from '@components/support/RateWhereCashModal';
 import { EditProfileModal } from '@components/profile/EditProfileModal';
 import { formatBackupDate } from '@/utils/backupManager';
+import { useSecurityStore } from '@features/security/store/securityStore';
 import { ConfirmModal } from '@components/ConfirmModal';
 import { AppText } from '@components/AppText';
 import { useTheme } from '@hooks/useTheme';
@@ -57,6 +57,8 @@ export default function ProfileScreen() {
   const { colors, isDark, toggle } = useTheme();
   const screen = useProfileScreen();
   const { data, sheets, confirms, preferences, handlers } = screen;
+  const hasPin = useSecurityStore((s) => s.hasPin);
+  const footerAnim = useEntrance(260);
 
   const appVersion = Constants.expoConfig?.version ?? '1.0.0';
   const buildNumber = Constants.expoConfig?.android?.versionCode ?? 1;
@@ -86,13 +88,17 @@ export default function ProfileScreen() {
           onCurrencyPress={sheets.currency.open}
         />
 
-        <SectionCard title="Appearance" delay={80} accentColor={colors.brand.secondary}>
+        <SectionCard title="Workspace" delay={60}>
+          <SettingRow icon="wallet-outline" label="Manage Accounts" subtitle="Add, edit, or delete accounts" onPress={() => router.push('/accounts')} />
+          <SettingRow icon="grid-outline" label="Manage Categories" subtitle="Customize spending categories" onPress={() => router.push('/categories')} />
+          <SettingRow icon="analytics-outline" label="Analytics & Insights" subtitle="Charts, trends & growth metrics" onPress={() => router.push('/analytics')} isLast />
+        </SectionCard>
+
+        <SectionCard title="Preferences" delay={120}>
           <SettingRow
-            icon={isDark ? 'moon' : 'sunny-outline'}
-            iconColor={isDark ? colors.brand.secondary : colors.status.warning}
+            icon={isDark ? 'moon-outline' : 'sunny-outline'}
             label={isDark ? 'Dark Mode' : 'Light Mode'}
             subtitle={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
-            isLast
             right={
               <Switch
                 value={isDark}
@@ -103,23 +109,15 @@ export default function ProfileScreen() {
               />
             }
           />
+          <SettingRow icon="globe-outline" label="Currency & Region" subtitle={`${data.user?.currency ?? 'USD'} · ${CURRENCY_SYMBOLS[data.user?.currency ?? 'USD']}`} onPress={sheets.currency.open} />
+          <SettingRow icon="notifications-outline" label="Notifications" subtitle={`${activeNotifs} of 4 enabled`} onPress={sheets.notifications.open} />
+          <SettingRow icon="shield-checkmark-outline" label="Security & Privacy" subtitle={hasPin ? (preferences.security.autoLock ? 'PIN lock · Auto-lock on' : 'PIN lock enabled') : 'Tap to set a 4-digit PIN'} onPress={sheets.security.open} />
+          <SettingRow icon="phone-portrait-outline" label="Vibration & Haptics" subtitle={preferences.haptics.level === 'off' ? 'Off' : `${preferences.haptics.level.charAt(0).toUpperCase() + preferences.haptics.level.slice(1)} strength`} onPress={sheets.haptics.open} isLast />
         </SectionCard>
 
-        <SectionCard title="Account" delay={160} accentColor={colors.brand.primary}>
-          <SettingRow animDelay={0} icon="wallet-outline" iconColor={colors.brand.primary} label="Manage Accounts" subtitle="Add, edit, or delete accounts" onPress={() => router.push('/accounts')} />
-          <SettingRow animDelay={40} icon="grid-outline" iconColor={colors.status.income} label="Manage Categories" subtitle="Create & customize spending categories" onPress={() => router.push('/categories')} />
-          <SettingRow animDelay={80} icon="notifications-outline" iconColor={colors.brand.accentWarm} label="Notifications" subtitle={`${activeNotifs} of 4 enabled`} onPress={sheets.notifications.open} />
-          <SettingRow animDelay={100} icon="analytics-outline" iconColor={colors.status.info} label="Analytics & Insights" subtitle="Charts, trends & growth metrics" onPress={() => router.push('/analytics')} />
-          <SettingRow animDelay={120} icon="globe-outline" iconColor={colors.status.info} label="Currency & Region" subtitle={`${data.user?.currency ?? 'USD'} · ${CURRENCY_SYMBOLS[data.user?.currency ?? 'USD']}`} onPress={sheets.currency.open} />
-          <SettingRow animDelay={160} icon="shield-checkmark-outline" iconColor={colors.status.expense} label="Security & Privacy" subtitle={preferences.security.biometric ? 'Biometrics on' : 'PIN only'} onPress={sheets.security.open} />
-          <SettingRow animDelay={200} icon="phone-portrait-outline" iconColor={colors.brand.secondary} label="Vibration & Haptics" subtitle={preferences.haptics.level === 'off' ? 'Off' : `${preferences.haptics.level.charAt(0).toUpperCase() + preferences.haptics.level.slice(1)} strength`} onPress={sheets.haptics.open} isLast />
-        </SectionCard>
-
-        <SectionCard title="Data" delay={240} accentColor={colors.status.income}>
+        <SectionCard title="Data & Backup" delay={180}>
           <SettingRow
-            animDelay={0}
             icon="cloud-done-outline"
-            iconColor={colors.status.income}
             label="Backup & Sync"
             subtitle={
               preferences.backup.lastTime
@@ -144,7 +142,7 @@ export default function ProfileScreen() {
                     color: preferences.backup.autoEnabled
                       ? colors.status.income
                       : colors.text.tertiary,
-                    fontSize: 10.5,
+                    fontSize: 11,
                     fontFamily: FontFamily.bold,
                   }}
                 >
@@ -153,24 +151,26 @@ export default function ProfileScreen() {
               </View>
             }
           />
-          <SettingRow animDelay={40} icon="download-outline" iconColor={colors.brand.secondary} label="Export Data" subtitle={`${data.txCount} transactions ready`} onPress={sheets.export.open} />
-          <SettingRow animDelay={80} icon="cloud-upload-outline" iconColor={colors.brand.primary} label="Import Data" subtitle="Import transactions from CSV or JSON" onPress={sheets.import.open} />
-          <SettingRow animDelay={120} icon="sparkles-outline" iconColor={colors.brand.secondary} label="Load Play Store Demo" subtitle="Populate mock data for screenshots" onPress={confirms.seedData.show} />
-          {screen.hasSnapshot && (
-            <SettingRow animDelay={140} icon="refresh-outline" iconColor={colors.status.warning} label="Undo Play Store Demo" subtitle="Restore original data state" onPress={confirms.undoData.show} />
+          <SettingRow icon="download-outline" label="Export Data" subtitle={`${data.txCount} transactions ready`} onPress={sheets.export.open} />
+          <SettingRow icon="cloud-upload-outline" label="Import Data" subtitle="Import from CSV or JSON" onPress={sheets.import.open} />
+          {__DEV__ && (
+            <SettingRow icon="sparkles-outline" label="Load Play Store Demo" subtitle="Populate mock data for screenshots" onPress={confirms.seedData.show} />
           )}
-          <SettingRow animDelay={180} icon="trash-outline" iconColor={colors.status.expense} label="Clear All Data" subtitle="Permanently erase all app data" onPress={confirms.clearData.show} isLast />
+          {__DEV__ && screen.hasSnapshot && (
+            <SettingRow icon="refresh-outline" label="Undo Play Store Demo" subtitle="Restore original data state" onPress={confirms.undoData.show} />
+          )}
+          <SettingRow icon="trash-outline" label="Clear All Data" subtitle="Permanently erase all app data" onPress={confirms.clearData.show} destructive isLast />
         </SectionCard>
 
-        <SectionCard title="Support" delay={320} accentColor={colors.brand.accent}>
-          <SettingRow animDelay={0} icon="help-circle-outline" iconColor={colors.brand.accent} label="Help & Support" subtitle="FAQs and contact support" onPress={() => router.push('/support')} />
-          <SettingRow animDelay={40} icon="chatbubble-ellipses-outline" iconColor={colors.status.income} label="Send Feedback" subtitle="Share ideas or report a bug" onPress={() => router.push('/feedback')} />
-          <SettingRow animDelay={60} icon="compass-outline" iconColor={colors.brand.primary} label="Interactive Guides" subtitle="Replay screen walkthroughs" onPress={sheets.guides.open} />
-          <SettingRow animDelay={80} icon="star-outline" iconColor={colors.status.warning} label="Rate WhereCash" subtitle="Share your rating & review" onPress={confirms.rate.show} />
-          <SettingRow animDelay={120} icon="information-circle-outline" iconColor={colors.text.tertiary} label="About" subtitle={`v${appVersion} · Build ${buildNumber}`} onPress={() => router.push('/about')} isLast />
+        <SectionCard title="Support & About" delay={240}>
+          <SettingRow icon="help-circle-outline" label="Help & FAQ Center" subtitle="Answers and email support" onPress={() => router.push('/support')} />
+          <SettingRow icon="chatbubble-ellipses-outline" label="Send Feedback" subtitle="Share ideas or report a bug" onPress={() => router.push('/feedback')} />
+          <SettingRow icon="compass-outline" label="Interactive Guides" subtitle="Replay screen walkthroughs" onPress={sheets.guides.open} />
+          <SettingRow icon="star-outline" label="Rate WhereCash" subtitle="Share your rating & review" onPress={confirms.rate.show} />
+          <SettingRow icon="information-circle-outline" label="About" subtitle={`v${appVersion} · Build ${buildNumber}`} onPress={() => router.push('/about')} isLast />
         </SectionCard>
 
-        <Animated.View style={useEntrance(400)}>
+        <Animated.View style={footerAnim}>
           <Pressable
             onPress={confirms.signOut.show}
             style={({ pressed }) => [
@@ -191,91 +191,115 @@ export default function ProfileScreen() {
         </Animated.View>
       </ScrollView>
 
-      {/* ── Bottom Sheets ── */}
-      <ProfileBottomSheet visible={sheets.currency.isOpen} onClose={sheets.currency.close} title="Currency & Region">
-        <CurrencySheet current={data.user?.currency ?? 'USD'} onSelect={handlers.selectCurrency} />
-      </ProfileBottomSheet>
+      {/* ── Bottom Sheets (lazy-mounted only when open for instant tab switching) ── */}
+      {sheets.currency.isOpen && (
+        <ProfileBottomSheet visible onClose={sheets.currency.close} title="Currency & Region">
+          <CurrencySheet current={data.user?.currency ?? 'USD'} onSelect={handlers.selectCurrency} />
+        </ProfileBottomSheet>
+      )}
 
-      <ProfileBottomSheet visible={sheets.notifications.isOpen} onClose={sheets.notifications.close} title="Notifications">
-        <NotifSheet prefs={preferences.notifications} onChange={preferences.updateNotification} onClose={sheets.notifications.close} />
-      </ProfileBottomSheet>
+      {sheets.notifications.isOpen && (
+        <ProfileBottomSheet visible onClose={sheets.notifications.close} title="Notifications">
+          <NotifSheet prefs={preferences.notifications} onChange={preferences.updateNotification} onClose={sheets.notifications.close} />
+        </ProfileBottomSheet>
+      )}
 
-      <ProfileBottomSheet visible={sheets.security.isOpen} onClose={sheets.security.close} title="Security & Privacy">
-        <SecuritySheet prefs={preferences.security} onChange={preferences.updateSecurity} />
-      </ProfileBottomSheet>
+      {sheets.security.isOpen && (
+        <ProfileBottomSheet visible onClose={sheets.security.close} title="Security & Privacy">
+          <SecuritySheet prefs={preferences.security} onChange={preferences.updateSecurity} />
+        </ProfileBottomSheet>
+      )}
 
-      <ProfileBottomSheet visible={sheets.haptics.isOpen} onClose={sheets.haptics.close} title="Vibration & Haptics">
-        <HapticSettingsSheet />
-      </ProfileBottomSheet>
+      {sheets.haptics.isOpen && (
+        <ProfileBottomSheet visible onClose={sheets.haptics.close} title="Vibration & Haptics">
+          <HapticSettingsSheet />
+        </ProfileBottomSheet>
+      )}
 
-      <ProfileBottomSheet visible={sheets.export.isOpen} onClose={sheets.export.close} title="Export Data">
-        <ExportSheet onExport={handlers.exportData} />
-      </ProfileBottomSheet>
+      {sheets.export.isOpen && (
+        <ProfileBottomSheet visible onClose={sheets.export.close} title="Export Data">
+          <ExportSheet onExport={handlers.exportData} />
+        </ProfileBottomSheet>
+      )}
 
-      <ProfileBottomSheet visible={sheets.help.isOpen} onClose={sheets.help.close} title="Help & Support">
-        <HelpSheet />
-      </ProfileBottomSheet>
+      {sheets.backup.isOpen && (
+        <ProfileBottomSheet visible onClose={sheets.backup.close} title="Backup & Sync">
+          <BackupSyncSheet onClose={sheets.backup.close} />
+        </ProfileBottomSheet>
+      )}
 
-      <ProfileBottomSheet visible={sheets.backup.isOpen} onClose={sheets.backup.close} title="Backup & Sync">
-        <BackupSyncSheet onClose={sheets.backup.close} />
-      </ProfileBottomSheet>
+      {sheets.import.isOpen && (
+        <ProfileBottomSheet visible onClose={sheets.import.close} title="Import Data">
+          <ImportSheet onClose={sheets.import.close} />
+        </ProfileBottomSheet>
+      )}
 
-      <ProfileBottomSheet visible={sheets.import.isOpen} onClose={sheets.import.close} title="Import Data">
-        <ImportSheet onClose={sheets.import.close} />
-      </ProfileBottomSheet>
-
-      <ProfileBottomSheet visible={sheets.guides.isOpen} onClose={sheets.guides.close} title="Interactive Guides">
-        <InteractiveGuidesSheet onClose={sheets.guides.close} />
-      </ProfileBottomSheet>
+      {sheets.guides.isOpen && (
+        <ProfileBottomSheet visible onClose={sheets.guides.close} title="Interactive Guides">
+          <InteractiveGuidesSheet onClose={sheets.guides.close} />
+        </ProfileBottomSheet>
+      )}
 
       {/* ── Edit Profile Modal (Name & Avatar) ── */}
-      <EditProfileModal
-        visible={sheets.editProfile.isOpen}
-        onClose={sheets.editProfile.close}
-        currentName={data.user?.fullName ?? ''}
-        currentAvatarId={data.user?.avatarUrl ?? undefined}
-        onSave={(name, avatarId) => {
-          handlers.updateProfile(name, avatarId);
-        }}
-      />
+      {sheets.editProfile.isOpen && (
+        <EditProfileModal
+          visible
+          onClose={sheets.editProfile.close}
+          currentName={data.user?.fullName ?? ''}
+          currentAvatarId={data.user?.avatarUrl ?? undefined}
+          onSave={(name, avatarId) => {
+            handlers.updateProfile(name, avatarId);
+          }}
+        />
+      )}
 
       {/* ── Confirm Modals ── */}
-      <ConfirmModal
-        visible={confirms.signOut.isVisible}
-        title="Sign Out"
-        message="You'll need to sign in again to access your account."
-        confirmLabel="Sign Out" cancelLabel="Stay" danger icon="log-out-outline"
-        onConfirm={confirms.signOut.confirm}
-        onCancel={confirms.signOut.dismiss}
-      />
-      <ConfirmModal
-        visible={confirms.clearData.isVisible}
-        title="Clear All Data?"
-        message="This will permanently erase all transactions, accounts, budgets, ledger entries and planned payments. This cannot be undone."
-        confirmLabel="Clear Everything" cancelLabel="Cancel" danger icon="trash-outline"
-        onConfirm={confirms.clearData.confirm}
-        onCancel={confirms.clearData.dismiss}
-      />
-      <ConfirmModal
-        visible={confirms.seedData.isVisible}
-        title="Load Screenshot Demo?"
-        message="This will populate your accounts, transactions, budgets, planned payments, loans, and ledger entries with professional mock data for screenshots. Ideal for Play Store preparation."
-        confirmLabel="Load Demo Data" cancelLabel="Cancel" icon="sparkles-outline"
-        onConfirm={confirms.seedData.confirm}
-        onCancel={confirms.seedData.dismiss}
-      />
-      <ConfirmModal
-        visible={confirms.undoData.isVisible}
-        title="Undo Demo Data?"
-        message="This will restore all your previous logs, transactions, accounts, budgets, and settings to the exact state they were in before you clicked 'Load Play Store Demo'. This cannot be undone."
-        confirmLabel="Undo & Restore" cancelLabel="Cancel" danger icon="refresh-outline"
-        onConfirm={confirms.undoData.confirm}
-        onCancel={confirms.undoData.dismiss}
-      />
-      <RateWhereCashModal
-        visible={confirms.rate.isVisible}
-        onClose={confirms.rate.dismiss}
-      />
+      {confirms.signOut.isVisible && (
+        <ConfirmModal
+          visible
+          title="Sign Out"
+          message="You'll need to sign in again to access your account."
+          confirmLabel="Sign Out" cancelLabel="Stay" danger icon="log-out-outline"
+          onConfirm={confirms.signOut.confirm}
+          onCancel={confirms.signOut.dismiss}
+        />
+      )}
+      {confirms.clearData.isVisible && (
+        <ConfirmModal
+          visible
+          title="Clear All Data?"
+          message="This will permanently erase all transactions, accounts, budgets, ledger entries and planned payments. This cannot be undone."
+          confirmLabel="Clear Everything" cancelLabel="Cancel" danger icon="trash-outline"
+          onConfirm={confirms.clearData.confirm}
+          onCancel={confirms.clearData.dismiss}
+        />
+      )}
+      {confirms.seedData.isVisible && (
+        <ConfirmModal
+          visible
+          title="Load Screenshot Demo?"
+          message="This will populate your accounts, transactions, budgets, planned payments, loans, and ledger entries with professional mock data for screenshots. Ideal for Play Store preparation."
+          confirmLabel="Load Demo Data" cancelLabel="Cancel" icon="sparkles-outline"
+          onConfirm={confirms.seedData.confirm}
+          onCancel={confirms.seedData.dismiss}
+        />
+      )}
+      {confirms.undoData.isVisible && (
+        <ConfirmModal
+          visible
+          title="Undo Demo Data?"
+          message="This will restore all your previous logs, transactions, accounts, budgets, and settings to the exact state they were in before you clicked 'Load Play Store Demo'. This cannot be undone."
+          confirmLabel="Undo & Restore" cancelLabel="Cancel" danger icon="refresh-outline"
+          onConfirm={confirms.undoData.confirm}
+          onCancel={confirms.undoData.dismiss}
+        />
+      )}
+      {confirms.rate.isVisible && (
+        <RateWhereCashModal
+          visible
+          onClose={confirms.rate.dismiss}
+        />
+      )}
     </SafeAreaView>
   );
 }
