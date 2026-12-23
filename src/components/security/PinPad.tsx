@@ -84,11 +84,11 @@ export const PinPad = memo(function PinPad({
               style={[
                 s.dot,
                 {
-                  backgroundColor: error
-                    ? colors.status.expense
-                    : filled
-                      ? accent
-                      : 'transparent',
+                  backgroundColor: filled
+                    ? error
+                      ? colors.status.expense
+                      : accent
+                    : 'transparent',
                   borderColor: error
                     ? colors.status.expense
                     : filled

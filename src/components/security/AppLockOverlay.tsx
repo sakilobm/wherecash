@@ -72,7 +72,8 @@ export function AppLockOverlay() {
           Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
           setError('Incorrect PIN. Try again.');
           setShakeKey((k) => k + 1);
-          setTimeout(() => setPin(''), 180);
+          setTimeout(() => setPin(''), 300);
+
         }
       }
     },
