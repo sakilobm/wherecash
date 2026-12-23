@@ -197,10 +197,16 @@ export default function HomeScreen() {
         )}
       </ScrollView>
 
-      {/* ── Modular Bottom Sheets ── */}
-      <QuickAddSheet visible={addSheet.isVisible} initialType={addSheet.type} onClose={addSheet.close} />
-      <TransferSheet visible={transferSheet.isVisible} onClose={transferSheet.close} />
-      <EditTransactionSheet visible={!!editingTransaction} transaction={editingTransaction} onClose={() => setEditingTransaction(null)} />
+      {/* ── Modular Bottom Sheets (lazy-mounted only when open) ── */}
+      {addSheet.isVisible && (
+        <QuickAddSheet visible initialType={addSheet.type} onClose={addSheet.close} />
+      )}
+      {transferSheet.isVisible && (
+        <TransferSheet visible onClose={transferSheet.close} />
+      )}
+      {!!editingTransaction && (
+        <EditTransactionSheet visible transaction={editingTransaction} onClose={() => setEditingTransaction(null)} />
+      )}
     </SafeAreaView>
   );
 }

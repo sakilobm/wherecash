@@ -168,18 +168,22 @@ export default function TransactionsScreen() {
         updateCellsBatchingPeriod={50}
       />
 
-      <ActivityFilterSheet
-        visible={isFilterSheetVisible}
-        onClose={handleCloseFilters}
-        activeFilterCount={activeFilterCount}
-        onResetFilters={handleResetAllFilters}
-      />
+      {isFilterSheetVisible && (
+        <ActivityFilterSheet
+          visible
+          onClose={handleCloseFilters}
+          activeFilterCount={activeFilterCount}
+          onResetFilters={handleResetAllFilters}
+        />
+      )}
 
-      <EditTransactionSheet
-        visible={!!editingTransaction}
-        transaction={editingTransaction}
-        onClose={() => setEditingTransaction(null)}
-      />
+      {!!editingTransaction && (
+        <EditTransactionSheet
+          visible
+          transaction={editingTransaction}
+          onClose={() => setEditingTransaction(null)}
+        />
+      )}
     </SafeAreaView>
   );
 }

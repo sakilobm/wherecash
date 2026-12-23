@@ -5,9 +5,12 @@ import { CustomTabBar } from '@components/CustomTabBar';
 export default function TabLayout() {
   return (
     <Tabs
+      detachInactiveScreens={false}
       tabBar={(props) => <CustomTabBar {...props} />}
       screenOptions={{
         headerShown: false,
+        animation: 'none',
+        lazy: false,
       }}
     >
       <Tabs.Screen

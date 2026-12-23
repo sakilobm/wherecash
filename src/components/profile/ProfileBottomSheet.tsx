@@ -40,23 +40,31 @@ export function ProfileBottomSheet({ visible, onClose, title, children }: Props)
   const maxAllowedHeight = screenHeight - insets.top - 20;
 
   const [isMounted, setIsMounted] = React.useState(visible);
+  const [contentReady, setContentReady] = React.useState(false);
   const ty = useSharedValue(screenHeight);
   const startY = useSharedValue(0);
   const dimOpacity = useSharedValue(0);
 
   useEffect(() => {
+    let rafId: number | null = null;
     if (visible) {
       setIsMounted(true);
-      dimOpacity.value = withTiming(1, { duration: 220 });
-      ty.value = withSpring(0, { damping: 26, stiffness: 220, mass: 0.9 });
+      dimOpacity.value = withTiming(1, { duration: 180 });
+      ty.value = withSpring(0, { damping: 28, stiffness: 280, mass: 0.8 });
+      // Defer heavy sheet content by 1 frame so the slide animation starts jank-free
+      rafId = requestAnimationFrame(() => setContentReady(true));
     } else if (isMounted) {
-      dimOpacity.value = withTiming(0, { duration: 180 });
-      ty.value = withTiming(screenHeight, { duration: 220 }, (finished) => {
+      setContentReady(false);
+      dimOpacity.value = withTiming(0, { duration: 160 });
+      ty.value = withTiming(screenHeight, { duration: 190 }, (finished) => {
         if (finished) {
           runOnJS(setIsMounted)(false);
         }
       });
     }
+    return () => {
+      if (rafId !== null) cancelAnimationFrame(rafId);
+    };
   }, [visible, isMounted, screenHeight]);
 
   const handleClose = React.useCallback(() => {
@@ -114,6 +122,7 @@ export function ProfileBottomSheet({ visible, onClose, title, children }: Props)
         </Animated.View>
 
         <Animated.View
+          renderToHardwareTextureAndroid
           style={[
             s.panel,
             sheetStyle,
@@ -141,7 +150,7 @@ export function ProfileBottomSheet({ visible, onClose, title, children }: Props)
           </GestureDetector>
 
           <View style={[s.contentContainer, { maxHeight: maxAllowedHeight - 80 }]}>
-            {children}
+            {contentReady ? children : null}
           </View>
         </Animated.View>
         <ToastContainer isModal />
@@ -164,7 +173,7 @@ const s = StyleSheet.create({
     flexDirection: 'column',
     ...Platform.select({
       ios: { shadowOffset: { width: 0, height: -4 }, shadowOpacity: 0.15, shadowRadius: 20 },
-      android: { elevation: 20 },
+      android: { elevation: 8 },
     }),
   },
   dragHeader: {

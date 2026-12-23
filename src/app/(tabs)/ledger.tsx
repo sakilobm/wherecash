@@ -218,44 +218,52 @@ export default function LedgerScreen() {
         )}
       </Animated.ScrollView>
 
-      {/* Entry / partial-return sheet */}
-      <LedgerEntrySheet
-        visible={sheetVisible}
-        mode={sheetMode}
-        editEntry={sheetEntry}
-        defaultDirection={activeTab === 'i_owe' ? 'I_OWE' : 'OWED_TO_ME'}
-        onClose={closeSheet}
-        onAdd={handleAddEntry}
-        onPartialReturn={addPartialReturn}
-      />
+      {/* Entry / partial-return sheet (lazy-mounted only when open) */}
+      {sheetVisible && (
+        <LedgerEntrySheet
+          visible
+          mode={sheetMode}
+          editEntry={sheetEntry}
+          defaultDirection={activeTab === 'i_owe' ? 'I_OWE' : 'OWED_TO_ME'}
+          onClose={closeSheet}
+          onAdd={handleAddEntry}
+          onPartialReturn={addPartialReturn}
+        />
+      )}
 
       {/* Add loan sheet */}
-      <AddLoanSheet
-        visible={loanSheetVisible}
-        onClose={closeLoanSheet}
-        onAdd={handleAddLoan}
-        editLoan={editLoan}
-        onEdit={handleEditLoan}
-      />
+      {loanSheetVisible && (
+        <AddLoanSheet
+          visible
+          onClose={closeLoanSheet}
+          onAdd={handleAddLoan}
+          editLoan={editLoan}
+          onEdit={handleEditLoan}
+        />
+      )}
 
       {/* Detail info sheet */}
-      <LedgerInfoSheet
-        entry={infoEntry}
-        onClose={closeInfoSheet}
-        onPartialReturn={openPartialSheet}
-        onSettle={handleSettle}
-      />
+      {!!infoEntry && (
+        <LedgerInfoSheet
+          entry={infoEntry}
+          onClose={closeInfoSheet}
+          onPartialReturn={openPartialSheet}
+          onSettle={handleSettle}
+        />
+      )}
 
       {/* Loan detail info sheet */}
-      <LoanInfoSheet
-        loan={infoLoan}
-        onClose={closeLoanInfoSheet}
-        onRecordPayment={recordPayment}
-        onUndoPayment={undoPayment}
-        onDelete={deleteLoan}
-        onEdit={openEditLoanSheet}
-        onToggleReminder={handleToggleReminder}
-      />
+      {!!infoLoan && (
+        <LoanInfoSheet
+          loan={infoLoan}
+          onClose={closeLoanInfoSheet}
+          onRecordPayment={recordPayment}
+          onUndoPayment={undoPayment}
+          onDelete={deleteLoan}
+          onEdit={openEditLoanSheet}
+          onToggleReminder={handleToggleReminder}
+        />
+      )}
 
       <FAB
         icon="add"

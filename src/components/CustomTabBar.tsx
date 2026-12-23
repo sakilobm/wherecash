@@ -13,6 +13,7 @@ import * as Haptics from 'expo-haptics';
 import { AppText } from './AppText';
 import { useTheme } from '@hooks/useTheme';
 import { Screen, Radius } from '@constants/Dimensions';
+import { FontFamily } from '@constants/Typography';
 import { LinearGradient } from 'expo-linear-gradient';
 
 type IoniconName = React.ComponentProps<typeof Ionicons>['name'];
@@ -40,7 +41,7 @@ const CONTAINER_PADDING = 8;
 const containerWidth = Screen.width - CONTAINER_MARGIN * 2;
 const tabWidth = (containerWidth - CONTAINER_PADDING * 2) / 5;
 
-function TabButton({
+const TabButton = React.memo(function TabButton({
   label,
   icon,
   iconFocused,
@@ -63,8 +64,9 @@ function TabButton({
 
   useEffect(() => {
     progress.value = withSpring(isFocused ? 1 : 0, {
-      damping: 15,
-      stiffness: 120,
+      damping: 22,
+      stiffness: 280,
+      mass: 0.6,
     });
   }, [isFocused, progress]);
 
@@ -113,7 +115,7 @@ function TabButton({
       </Animated.View>
     </Pressable>
   );
-}
+});
 
 export function CustomTabBar({ state, descriptors, navigation }: CustomTabBarProps) {
   const { colors, isDark } = useTheme();
@@ -122,9 +124,9 @@ export function CustomTabBar({ state, descriptors, navigation }: CustomTabBarPro
 
   useEffect(() => {
     activeIndex.value = withSpring(state.index, {
-      damping: 18,
-      stiffness: 140,
-      mass: 0.8,
+      damping: 22,
+      stiffness: 280,
+      mass: 0.6,
     });
   }, [state.index, activeIndex]);
 
@@ -167,6 +169,7 @@ export function CustomTabBar({ state, descriptors, navigation }: CustomTabBarPro
 
       {/* Animated Sliding Background Highlight */}
       <Animated.View
+        renderToHardwareTextureAndroid
         style={[
           styles.indicatorContainer,
           {
@@ -178,7 +181,7 @@ export function CustomTabBar({ state, descriptors, navigation }: CustomTabBarPro
         <LinearGradient
           colors={
             isDark
-              ? ['rgba(108, 99, 255, 0.16)', 'rgba(56, 189, 248, 0.16)']
+              ? ['rgba(108, 99, 255, 0.18)', 'rgba(56, 189, 248, 0.18)']
               : [colors.gradients.card[0], colors.gradients.card[1]]
           }
           start={{ x: 0, y: 0 }}
@@ -188,11 +191,17 @@ export function CustomTabBar({ state, descriptors, navigation }: CustomTabBarPro
             {
               borderColor: isDark ? 'rgba(108, 99, 255, 0.35)' : 'rgba(0, 0, 0, 0.05)',
               borderWidth: 1,
-              shadowColor: isDark ? colors.brand.primary : colors.tabBar.indicator,
-              shadowOpacity: isDark ? 0.2 : 0.4,
-              shadowRadius: isDark ? 8 : 12,
-              shadowOffset: { width: 0, height: 4 },
-              elevation: isDark ? 2 : 4,
+              ...Platform.select({
+                ios: {
+                  shadowColor: isDark ? colors.brand.primary : colors.tabBar.indicator,
+                  shadowOpacity: isDark ? 0.2 : 0.35,
+                  shadowRadius: isDark ? 8 : 10,
+                  shadowOffset: { width: 0, height: 4 },
+                },
+                android: {
+                  elevation: 0,
+                },
+              }),
             },
           ]}
         />
@@ -210,9 +219,6 @@ export function CustomTabBar({ state, descriptors, navigation }: CustomTabBarPro
         };
 
         const onPress = () => {
-          // Trigger selection haptic feedback
-          Haptics.selectionAsync().catch(() => {});
-
           const event = navigation.emit({
             type: 'tabPress',
             target: route.key,
@@ -222,6 +228,8 @@ export function CustomTabBar({ state, descriptors, navigation }: CustomTabBarPro
           if (!isFocused && !event.defaultPrevented) {
             navigation.navigate(route.name, route.params);
           }
+
+          Haptics.selectionAsync().catch(() => {});
         };
 
         const onLongPress = () => {
@@ -297,7 +305,7 @@ const styles = StyleSheet.create({
   },
   tabLabel: {
     fontSize: 10,
-    fontWeight: '700',
+    fontFamily: FontFamily.bold,
     letterSpacing: 0.4,
   },
 });

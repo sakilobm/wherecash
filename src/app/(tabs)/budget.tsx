@@ -103,31 +103,37 @@ export default function BudgetScreen() {
         )}
       </Animated.ScrollView>
 
-      {/* Sheets & Dialogs */}
-      <AddPaymentSheet
-        visible={screen.addPaymentVisible}
-        onClose={screen.closeAddPayment}
-        onSubmit={(data) =>
-          screen.addPayment({ ...data, isRecurring: data.isRecurring ?? true })
-        }
-      />
-
-      <AddBudgetLimitSheet
-        visible={screen.addBudgetVisible}
-        defaultCategory={screen.limitCategory}
-        onClose={screen.closeSetLimit}
-      />
-
-      <PayPartialSheet
-        visible={!!screen.activePartialPayment}
-        payment={screen.activePartialPayment}
-        onClose={() => screen.setActivePartialPayment(null)}
-        onSubmit={(amount, accountId, note) => {
-          if (screen.activePartialPayment) {
-            screen.payPartial(screen.activePartialPayment.id, amount, accountId, note);
+      {/* Sheets & Dialogs (lazy-mounted only when open) */}
+      {screen.addPaymentVisible && (
+        <AddPaymentSheet
+          visible
+          onClose={screen.closeAddPayment}
+          onSubmit={(data) =>
+            screen.addPayment({ ...data, isRecurring: data.isRecurring ?? true })
           }
-        }}
-      />
+        />
+      )}
+
+      {screen.addBudgetVisible && (
+        <AddBudgetLimitSheet
+          visible
+          defaultCategory={screen.limitCategory}
+          onClose={screen.closeSetLimit}
+        />
+      )}
+
+      {!!screen.activePartialPayment && (
+        <PayPartialSheet
+          visible
+          payment={screen.activePartialPayment}
+          onClose={() => screen.setActivePartialPayment(null)}
+          onSubmit={(amount, accountId, note) => {
+            if (screen.activePartialPayment) {
+              screen.payPartial(screen.activePartialPayment.id, amount, accountId, note);
+            }
+          }}
+        />
+      )}
 
       <FAB icon="add" onPress={screen.openAddPayment} visible={screen.isFabVisible} />
     </SafeAreaView>
