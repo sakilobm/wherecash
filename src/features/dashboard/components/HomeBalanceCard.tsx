@@ -1,21 +1,20 @@
 /**
  * @file HomeBalanceCard.tsx
  * @architecture Presentation Layer — Atomic Component
- * @description Modernized luxury available balance card for the Home dashboard.
- *   Features lush emerald/mint gradient, privacy toggle, account switcher, and
- *   month net savings pulse. Completely eliminates fake card expiry/numbers.
+ * @description Calm, elevated stacked hero Balance card for the Home dashboard.
+ *   Subtle card layers peeking behind the top edge communicate multiple accounts
+ *   without needing a separate dropdown bar.
  */
 
 import React, { memo } from 'react';
 import { View, StyleSheet, Pressable, ActivityIndicator, Platform } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import { BlurView } from 'expo-blur';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import * as Haptics from 'expo-haptics';
 import { AppText } from '@components/AppText';
 import { useTheme } from '@hooks/useTheme';
 import { usePreferencesStore } from '@store/preferencesStore';
-import { Radius, Spacing } from '@constants/index';
+import { Radius, Spacing, FontFamily } from '@constants/index';
 
 interface HomeBalanceCardProps {
   totalBalance: number;
@@ -23,6 +22,7 @@ interface HomeBalanceCardProps {
   symbol: string;
   isLoading: boolean;
   netSavings: number;
+  accountCount?: number;
   onManagePress?: () => void;
 }
 
@@ -32,16 +32,11 @@ export const HomeBalanceCard = memo(function HomeBalanceCard({
   symbol,
   isLoading,
   netSavings,
+  accountCount = 1,
   onManagePress,
 }: HomeBalanceCardProps) {
-  const { isDark, colors } = useTheme();
+  const { isDark } = useTheme();
   const hideBalance = usePreferencesStore((s) => s.hideBalance);
-  const toggleHideBalance = usePreferencesStore((s) => s.toggleHideBalance);
-
-  const handleTogglePrivacy = () => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    toggleHideBalance();
-  };
 
   const formattedBalance = totalBalance.toLocaleString('en-US', {
     minimumFractionDigits: 2,
@@ -51,219 +46,236 @@ export const HomeBalanceCard = memo(function HomeBalanceCard({
   const isNetPositive = netSavings >= 0;
 
   return (
-    <View style={s.cardOuter}>
-      {/* Background Emerald / Mint Mesh Gradient */}
-      <LinearGradient
-        colors={
-          isDark
-            ? ['#0D3828', '#104936', '#0B291E']
-            : ['#34D399', '#10B981', '#059669']
-        }
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-        style={StyleSheet.absoluteFill}
-      />
+    <View style={s.stackWrap}>
+      {/* Subtle stacked card edges hinting multiple accounts */}
+      {accountCount > 1 && (
+        <>
+          <View
+            style={[
+              s.stackBack2,
+              { backgroundColor: isDark ? 'rgba(56,189,248,0.28)' : 'rgba(16,185,129,0.35)' },
+            ]}
+          />
+          <View
+            style={[
+              s.stackBack1,
+              { backgroundColor: isDark ? 'rgba(167,139,250,0.38)' : 'rgba(99,102,241,0.45)' },
+            ]}
+          />
+        </>
+      )}
 
-      {/* Glassmorphic frosted tint layer */}
-      <BlurView
-        intensity={isDark ? 20 : 15}
-        tint={isDark ? 'dark' : 'light'}
-        style={StyleSheet.absoluteFill}
-      />
+      <Pressable
+        onPress={() => {
+          if (onManagePress) {
+            Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+            onManagePress();
+          }
+        }}
+        accessibilityRole="button"
+        accessibilityLabel={`Available balance ${hideBalance ? 'hidden' : symbol + formattedBalance}. Tap to view accounts.`}
+        style={({ pressed }) => [s.cardOuter, { transform: [{ scale: pressed ? 0.988 : 1 }] }]}
+      >
+        <LinearGradient
+          colors={
+            isDark
+              ? ['#2B2163', '#1D1848', '#151232']
+              : ['#6C63FF', '#7C5CFF', '#9333EA']
+          }
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={StyleSheet.absoluteFill}
+        />
 
-      {/* Soft decorative ambient glow circles */}
-      <View style={[s.ambientGlowTop, { backgroundColor: isDark ? 'rgba(52, 211, 153, 0.25)' : 'rgba(255, 255, 255, 0.3)' }]} />
-      <View style={[s.ambientGlowBottom, { backgroundColor: isDark ? 'rgba(16, 185, 129, 0.15)' : 'rgba(16, 185, 129, 0.2)' }]} />
+        {/* Soft ambient light orbs */}
+        <View style={[s.orbTop, { backgroundColor: isDark ? 'rgba(167,139,250,0.22)' : 'rgba(255,255,255,0.22)' }]} />
+        <View style={[s.orbBottom, { backgroundColor: isDark ? 'rgba(56,189,248,0.16)' : 'rgba(56,189,248,0.18)' }]} />
 
-      <View style={s.content}>
-        {/* Top row: Label + Privacy eye + Currency chip */}
-        <View style={s.topRow}>
-          <View style={s.labelGroup}>
-            <AppText style={s.availableLabel}>Available Balance</AppText>
-            <Pressable
-              onPress={handleTogglePrivacy}
-              hitSlop={10}
-              style={({ pressed }) => [s.eyeBtn, { opacity: pressed ? 0.6 : 1 }]}
-            >
+        <View style={s.content}>
+          {/* Top row */}
+          <View style={s.topRow}>
+            <AppText style={s.availableLabel}>Balance</AppText>
+            <View style={s.currencyChip}>
+              <AppText style={s.currencyText}>{currency}</AppText>
+            </View>
+          </View>
+
+          {/* Big balance */}
+          <View style={s.balanceSection}>
+            {isLoading ? (
+              <ActivityIndicator size="small" color="#FFFFFF" style={{ marginVertical: 8 }} />
+            ) : hideBalance ? (
+              <AppText variant="numeric" style={s.balanceHidden}>••••••••</AppText>
+            ) : (
+              <AppText variant="numeric" style={s.balanceAmount} numberOfLines={1} adjustsFontSizeToFit>
+                {symbol}{formattedBalance}
+              </AppText>
+            )}
+          </View>
+
+          {/* Bottom row */}
+          <View style={s.bottomRow}>
+            <View style={s.savingsBadge}>
               <Ionicons
-                name={hideBalance ? 'eye-off-outline' : 'eye-outline'}
-                size={16}
+                name={isNetPositive ? 'trending-up' : 'trending-down'}
+                size={12}
                 color="#FFFFFF"
               />
-            </Pressable>
-          </View>
+              <AppText style={s.savingsText} numberOfLines={1}>
+                {hideBalance
+                  ? 'Hidden'
+                  : `${isNetPositive ? '+' : '-'}${symbol}${Math.abs(netSavings).toLocaleString('en-US', { maximumFractionDigits: 0 })} / m`}
+              </AppText>
+            </View>
 
-          <View style={s.currencyChip}>
-            <AppText style={s.currencyText}>{currency}</AppText>
+            {onManagePress && (
+              <View style={s.manageChip}>
+                <AppText style={s.manageChipText}>
+                  {accountCount > 0 ? `${accountCount} Accounts` : 'Accounts'}
+                </AppText>
+                <Ionicons name="chevron-forward" size={12} color="#FFFFFF" />
+              </View>
+            )}
           </View>
         </View>
-
-        {/* Middle row: Big Balance display */}
-        <View style={s.balanceSection}>
-          {isLoading ? (
-            <ActivityIndicator size="small" color="#FFFFFF" style={{ marginVertical: 8 }} />
-          ) : hideBalance ? (
-            <AppText variant="numeric" style={s.balanceHidden}>••••••••</AppText>
-          ) : (
-            <AppText variant="numeric" style={s.balanceAmount} numberOfLines={1} adjustsFontSizeToFit>
-              {symbol}{formattedBalance}
-            </AppText>
-          )}
-        </View>
-
-        {/* Bottom row: Net savings pulse & Quick Manage indicator */}
-        <View style={s.bottomRow}>
-          <View style={s.savingsBadge}>
-            <Ionicons
-              name={isNetPositive ? 'trending-up-outline' : 'trending-down-outline'}
-              size={12}
-              color="#FFFFFF"
-            />
-            <AppText style={s.savingsText}>
-              {hideBalance
-                ? 'Protected'
-                : `${isNetPositive ? '+' : '-'}${symbol}${Math.abs(netSavings).toLocaleString('en-US', { maximumFractionDigits: 0 })} this month`}
-            </AppText>
-          </View>
-
-          {onManagePress && (
-            <Pressable
-              onPress={onManagePress}
-              hitSlop={8}
-              style={({ pressed }) => [s.manageChip, { opacity: pressed ? 0.75 : 1 }]}
-            >
-              <AppText style={s.manageChipText}>Accounts</AppText>
-              <Ionicons name="chevron-forward" size={11} color="#FFFFFF" />
-            </Pressable>
-          )}
-        </View>
-      </View>
+      </Pressable>
     </View>
   );
 });
 
 const s = StyleSheet.create({
+  stackWrap: {
+    position: 'relative',
+    marginTop: Spacing['2'],
+    marginBottom: Spacing['5'],
+    paddingTop: 10,
+  },
+  stackBack2: {
+    position: 'absolute',
+    top: 0,
+    left: 26,
+    right: 26,
+    height: 22,
+    borderTopLeftRadius: 16,
+    borderTopRightRadius: 16,
+  },
+  stackBack1: {
+    position: 'absolute',
+    top: 5,
+    left: 14,
+    right: 14,
+    height: 22,
+    borderTopLeftRadius: 18,
+    borderTopRightRadius: 18,
+  },
   cardOuter: {
-    borderRadius: Radius['2xl'],
+    borderRadius: Radius['2xl'] - 4,
     overflow: 'hidden',
-    marginTop: Spacing['3'],
-    marginBottom: Spacing['4'],
     minHeight: 168,
-    shadowColor: '#10B981',
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.22,
-    shadowRadius: 14,
-    elevation: 6,
+    ...Platform.select({
+      ios: { shadowColor: '#6C63FF', shadowOffset: { width: 0, height: 10 }, shadowOpacity: 0.28, shadowRadius: 20 },
+      android: { elevation: 7 },
+    }),
+  },
+  orbTop: {
+    position: 'absolute',
+    top: -40,
+    right: -30,
+    width: 160,
+    height: 160,
+    borderRadius: 80,
+  },
+  orbBottom: {
+    position: 'absolute',
+    bottom: -55,
+    left: -30,
+    width: 150,
+    height: 150,
+    borderRadius: 75,
   },
   content: {
     flex: 1,
     paddingHorizontal: Spacing['5'],
-    paddingVertical: Spacing['4'],
+    paddingVertical: Spacing['5'],
     justifyContent: 'space-between',
-  },
-  ambientGlowTop: {
-    position: 'absolute',
-    top: -40,
-    right: -20,
-    width: 140,
-    height: 140,
-    borderRadius: 70,
-  },
-  ambientGlowBottom: {
-    position: 'absolute',
-    bottom: -50,
-    left: -30,
-    width: 160,
-    height: 160,
-    borderRadius: 80,
   },
   topRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
   },
-  labelGroup: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
   availableLabel: {
+    fontFamily: FontFamily.medium,
     fontSize: 13,
-    fontWeight: '600',
-    color: 'rgba(255, 255, 255, 0.88)',
-  },
-  eyeBtn: {
-    padding: 3,
-    borderRadius: 8,
-    backgroundColor: 'rgba(255, 255, 255, 0.16)',
+    color: 'rgba(255,255,255,0.82)',
   },
   currencyChip: {
-    paddingHorizontal: 9,
-    paddingVertical: 3.5,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
     borderRadius: Radius.full,
-    backgroundColor: 'rgba(255, 255, 255, 0.22)',
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.3)',
+    backgroundColor: 'rgba(255,255,255,0.18)',
   },
   currencyText: {
-    fontSize: 11,
-    fontWeight: '800',
+    fontFamily: FontFamily.bold,
+    fontSize: 11.5,
     color: '#FFFFFF',
-    letterSpacing: 0.5,
+    letterSpacing: 0.4,
   },
   balanceSection: {
-    marginVertical: Spacing['2'],
-    overflow: 'visible',
-    justifyContent: 'center',
+    paddingVertical: Spacing['2'],
   },
   balanceAmount: {
+    fontFamily: FontFamily.bold,
     fontSize: 34,
-    fontWeight: '800',
+    lineHeight: 42,
     color: '#FFFFFF',
-    lineHeight: Platform.OS === 'android' ? 44 : 42,
-    paddingVertical: 4,
-    letterSpacing: Platform.OS === 'android' ? 0 : -0.5,
-    includeFontPadding: false,
+    letterSpacing: -0.6,
   },
   balanceHidden: {
-    fontSize: 26,
-    fontWeight: '800',
-    color: 'rgba(255, 255, 255, 0.85)',
+    fontFamily: FontFamily.bold,
+    fontSize: 30,
+    lineHeight: 42,
+    color: 'rgba(255,255,255,0.9)',
     letterSpacing: 4,
-    paddingVertical: 4,
   },
   bottomRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingTop: 4,
+    gap: Spacing['2'],
   },
   savingsBadge: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
-    paddingHorizontal: 9,
-    paddingVertical: 4,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
     borderRadius: Radius.full,
-    backgroundColor: 'rgba(255, 255, 255, 0.18)',
+    backgroundColor: 'rgba(255,255,255,0.16)',
+    flexShrink: 1,
   },
   savingsText: {
-    fontSize: 11,
-    fontWeight: '600',
+    fontFamily: FontFamily.semiBold,
+    fontSize: 12,
+    lineHeight: 16,
+    letterSpacing: 0,
     color: '#FFFFFF',
   },
   manageChip: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 3,
-    paddingHorizontal: 9,
-    paddingVertical: 4,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
     borderRadius: Radius.full,
-    backgroundColor: 'rgba(255, 255, 255, 0.15)',
+    backgroundColor: 'rgba(255,255,255,0.14)',
+    flexShrink: 0,
   },
   manageChipText: {
-    fontSize: 11,
-    fontWeight: '700',
+    fontFamily: FontFamily.semiBold,
+    fontSize: 12,
+    lineHeight: 16,
+    letterSpacing: 0,
     color: '#FFFFFF',
   },
 });

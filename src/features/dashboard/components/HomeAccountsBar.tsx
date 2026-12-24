@@ -1,13 +1,10 @@
 /**
  * @file HomeAccountsBar.tsx
  * @architecture Presentation Layer — Dashboard Atomic Component
- * @description Interactive quick-account carousel for the Home screen.
- *   Replaces static "My Money ... Manage" text with:
- *   - Sleek Section Header (Account count badge + Manage link)
- *   - Horizontal edge-to-edge scrollable pill carousel
- *   - All Accounts summary pill
- *   - Interactive account chips with role icons, balances, and primary badges
- *   - Quick "+ New Account" creator shortcut
+ * @description Clean, accessible collapsible Accounts selector for the Home screen.
+ *   Replaces the cramped oval toggle with a crisp rounded-rectangle trigger,
+ *   high-contrast accent tokens for both Light & Dark themes, and readable
+ *   rounded account cards respecting Hide Balance.
  * @associatedFiles src/app/(tabs)/index.tsx, src/features/dashboard/hooks/useHomeScreen.ts
  */
 
@@ -26,7 +23,8 @@ import Animated, {
 
 import { AppText } from '@components/AppText';
 import { useTheme } from '@hooks/useTheme';
-import { Spacing, Radius } from '@constants/index';
+import { usePreferencesStore } from '@store/preferencesStore';
+import { Spacing, Radius, FontFamily } from '@constants/index';
 import type { Account } from '@store/types';
 
 interface HomeAccountsBarProps {
@@ -45,6 +43,7 @@ export const HomeAccountsBar = memo(function HomeAccountsBar({
   onNewAccountPress,
 }: HomeAccountsBarProps) {
   const { colors, isDark } = useTheme();
+  const hideBalance = usePreferencesStore((s) => s.hideBalance);
 
   const [isExpanded, setIsExpanded] = useState(false);
   const chevronRotation = useSharedValue(0);
@@ -69,7 +68,7 @@ export const HomeAccountsBar = memo(function HomeAccountsBar({
     }
   };
 
-  const handleAccountPress = (acc: Account) => {
+  const handleAccountPress = () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     router.push('/accounts');
   };
@@ -83,139 +82,190 @@ export const HomeAccountsBar = memo(function HomeAccountsBar({
     }
   };
 
-  const pillBg = isDark ? 'rgba(255, 255, 255, 0.05)' : '#FFFFFF';
+  // High-contrast accent in both Dark (violet) and Light (deep indigo, never neon lime on white)
+  const accent = isDark ? colors.brand.secondary : colors.text.brand;
+  const cardBg = isDark ? colors.background.tertiary : '#FFFFFF';
+  const formatBal = (val: number) =>
+    hideBalance ? `${symbol}••••` : `${symbol}${val.toLocaleString('en-US', { maximumFractionDigits: 0 })}`;
 
   return (
     <View style={s.container}>
-      {/* ── Section Header Row with Collapsible Dropdown Toggle ── */}
+      {/* ── Header Row with Crisp Rounded Dropdown Trigger ── */}
       <View style={s.headerRow}>
         <Pressable
           onPress={toggleExpand}
           hitSlop={8}
+          accessibilityRole="button"
+          accessibilityState={{ expanded: isExpanded }}
+          accessibilityLabel={`Accounts, ${accounts.length} accounts`}
           style={({ pressed }) => [
-            s.titleGroup,
+            s.dropdownBtn,
             {
-              backgroundColor: isExpanded
-                ? (isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(0, 0, 0, 0.04)')
-                : (isDark ? 'rgba(255, 255, 255, 0.04)' : 'rgba(0, 0, 0, 0.02)'),
-              borderColor: isExpanded ? colors.brand.primary + '40' : colors.glass.border,
-              opacity: pressed ? 0.75 : 1,
+              backgroundColor: cardBg,
+              borderColor: isExpanded
+                ? accent + '66'
+                : isDark
+                  ? 'rgba(255,255,255,0.09)'
+                  : 'rgba(15,23,42,0.08)',
+              opacity: pressed ? 0.8 : 1,
             },
           ]}
         >
-          <Ionicons name="wallet-outline" size={14} color={colors.brand.primary} />
-          <AppText style={[s.titleText, { color: colors.text.primary }]}>
-            ACCOUNTS
+          <View style={[s.triggerIcon, { backgroundColor: accent + (isDark ? '22' : '14') }]}>
+            <Ionicons name="wallet-outline" size={15} color={accent} />
+          </View>
+          <AppText style={[s.triggerLabel, { color: colors.text.primary }]}>
+            Accounts
           </AppText>
-          <View style={[s.countBadge, { backgroundColor: isDark ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.06)' }]}>
+          <View style={[s.countBadge, { backgroundColor: isDark ? 'rgba(255,255,255,0.09)' : 'rgba(15,23,42,0.06)' }]}>
             <AppText style={[s.countText, { color: colors.text.secondary }]}>
               {accounts.length}
             </AppText>
           </View>
           <Animated.View style={chevronStyle}>
-            <Ionicons name="chevron-down" size={13} color={colors.text.secondary} />
+            <Ionicons name="chevron-down" size={15} color={colors.text.secondary} />
           </Animated.View>
         </Pressable>
 
-        <Pressable onPress={handleManage} hitSlop={10} style={s.manageBtn}>
-          <AppText style={[s.manageText, { color: colors.brand.primary }]}>
+        <Pressable
+          onPress={handleManage}
+          hitSlop={10}
+          accessibilityRole="button"
+          accessibilityLabel="Manage accounts"
+          style={({ pressed }) => [s.manageBtn, { opacity: pressed ? 0.65 : 1 }]}
+        >
+          <AppText style={[s.manageText, { color: accent }]}>
             Manage
           </AppText>
-          <Ionicons name="chevron-forward" size={13} color={colors.brand.primary} />
+          <Ionicons name="chevron-forward" size={14} color={accent} />
         </Pressable>
       </View>
 
-      {/* ── Collapsible Horizontal Scrollable Account Pills ── */}
+      {/* ── Collapsible Edge-to-Edge Account Cards ── */}
       {isExpanded && (
-        <Animated.View entering={FadeIn.duration(200)} exiting={FadeOut.duration(150)}>
+        <Animated.View entering={FadeIn.duration(200)} exiting={FadeOut.duration(140)}>
           <ScrollView
             horizontal
             showsHorizontalScrollIndicator={false}
             contentContainerStyle={s.scrollContent}
             style={s.scrollView}
           >
-            {/* 1. All Accounts / Net Worth Pill */}
+            {/* 1. All Accounts Summary Card */}
             <Pressable
               onPress={handleManage}
               style={({ pressed }) => [
-                s.pill,
+                s.accountCard,
                 {
-                  backgroundColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#F1F5F9',
-                  borderColor: colors.brand.primary + '35',
-                  opacity: pressed ? 0.75 : 1,
+                  backgroundColor: isDark ? colors.background.tertiary : '#F1F5F9',
+                  borderColor: accent + '40',
+                  opacity: pressed ? 0.8 : 1,
                 },
               ]}
             >
-              <View style={[s.allIconWrap, { backgroundColor: colors.brand.primary + '18' }]}>
-                <Ionicons name="layers-outline" size={13} color={colors.brand.primary} />
+              <View style={[s.accIconWrap, { backgroundColor: accent + '1C' }]}>
+                <Ionicons name="layers-outline" size={16} color={accent} />
               </View>
-              <View style={s.pillTextWrap}>
-                <AppText style={[s.pillLabel, { color: colors.text.secondary }]}>All</AppText>
-                <AppText style={[s.pillBalance, { color: colors.text.primary }]}>
-                  {symbol}{totalBalance.toLocaleString('en-US', { maximumFractionDigits: 0 })}
+              <View style={s.cardTextWrap}>
+                <AppText style={[s.cardLabel, { color: colors.text.secondary }]}>All Accounts</AppText>
+                <AppText style={[s.cardBalance, { color: colors.text.primary }]}>
+                  {formatBal(totalBalance)}
                 </AppText>
               </View>
             </Pressable>
 
-        {/* 2. Individual Account Pills */}
-        {accounts.map((acc) => {
-          const accColor = acc.color || colors.brand.primary;
-          return (
+            {/* 2. Individual Account Cards */}
+            {accounts.map((acc) => {
+              const accColor = acc.color || accent;
+              const isPrimary = !!acc.isDefault;
+              return (
+                <Pressable
+                  key={acc.id}
+                  onPress={handleAccountPress}
+                  accessibilityRole="button"
+                  accessibilityLabel={`${acc.name}${isPrimary ? ', primary account' : ''}, ${formatBal(acc.balance)}`}
+                  style={({ pressed }) => [
+                    s.accountCard,
+                    {
+                      backgroundColor: cardBg,
+                      borderColor: isPrimary
+                        ? colors.status.warning + (isDark ? '75' : '66')
+                        : isDark
+                          ? 'rgba(255,255,255,0.08)'
+                          : 'rgba(15,23,42,0.07)',
+                      borderWidth: isPrimary ? 1.5 : 1,
+                      opacity: pressed ? 0.8 : 1,
+                    },
+                  ]}
+                >
+                  <View style={s.iconContainer}>
+                    <View style={[s.accIconWrap, { backgroundColor: accColor + (isDark ? '24' : '16') }]}>
+                      <Ionicons
+                        name={(acc.icon as any) || 'card-outline'}
+                        size={16}
+                        color={accColor}
+                      />
+                    </View>
+                    {isPrimary && (
+                      <View
+                        style={[
+                          s.primaryStarBadge,
+                          {
+                            backgroundColor: colors.status.warning,
+                            borderColor: cardBg,
+                          },
+                        ]}
+                      >
+                        <Ionicons name="star" size={7.5} color="#FFFFFF" />
+                      </View>
+                    )}
+                  </View>
+
+                  <View style={s.cardTextWrap}>
+                    <View style={s.nameRow}>
+                      <AppText
+                        style={[s.cardLabel, { color: colors.text.primary, flexShrink: 1 }]}
+                        numberOfLines={1}
+                      >
+                        {acc.name}
+                      </AppText>
+                      {isPrimary && (
+                        <View
+                          style={[
+                            s.primaryPill,
+                            { backgroundColor: colors.status.warning + (isDark ? '26' : '1A') },
+                          ]}
+                        >
+                          <AppText style={[s.primaryPillText, { color: colors.status.warning }]}>
+                            Primary
+                          </AppText>
+                        </View>
+                      )}
+                    </View>
+                    <AppText style={[s.cardBalance, { color: colors.text.secondary }]}>
+                      {formatBal(acc.balance)}
+                    </AppText>
+                  </View>
+                </Pressable>
+              );
+            })}
+
+            {/* 3. Quick "+ New Account" Card */}
             <Pressable
-              key={acc.id}
-              onPress={() => handleAccountPress(acc)}
+              onPress={handleNewAccount}
               style={({ pressed }) => [
-                s.pill,
+                s.addCard,
                 {
-                  backgroundColor: pillBg,
-                  borderColor: accColor + '38',
-                  opacity: pressed ? 0.75 : 1,
+                  backgroundColor: isDark ? 'rgba(255,255,255,0.03)' : 'rgba(15,23,42,0.02)',
+                  borderColor: accent + '55',
+                  opacity: pressed ? 0.72 : 1,
                 },
               ]}
             >
-              {/* Account Color Icon Avatar */}
-              <View style={[s.accIconWrap, { backgroundColor: accColor + '18' }]}>
-                <Ionicons
-                  name={(acc.icon as any) || 'card-outline'}
-                  size={14}
-                  color={accColor}
-                />
-              </View>
-
-              <View style={s.pillTextWrap}>
-                <View style={s.nameRow}>
-                  <AppText style={[s.pillLabel, { color: colors.text.primary }]} numberOfLines={1}>
-                    {acc.name}
-                  </AppText>
-                  {acc.isDefault && (
-                    <Ionicons name="star" size={10} color="#F59E0B" style={{ marginLeft: 2 }} />
-                  )}
-                </View>
-                <AppText style={[s.pillBalance, { color: colors.text.secondary }]}>
-                  {symbol}{acc.balance.toLocaleString('en-US', { maximumFractionDigits: 0 })}
-                </AppText>
-              </View>
+              <Ionicons name="add-circle-outline" size={18} color={accent} />
+              <AppText style={[s.addCardText, { color: accent }]}>
+                New
+              </AppText>
             </Pressable>
-          );
-        })}
-
-        {/* 3. Quick "+ Add Account" Button */}
-        <Pressable
-          onPress={handleNewAccount}
-          style={({ pressed }) => [
-            s.addPill,
-            {
-              backgroundColor: isDark ? 'rgba(255, 255, 255, 0.03)' : 'rgba(0, 0, 0, 0.02)',
-              borderColor: colors.brand.primary + '45',
-              opacity: pressed ? 0.7 : 1,
-            },
-          ]}
-        >
-          <Ionicons name="add" size={16} color={colors.brand.primary} />
-          <AppText style={[s.addPillText, { color: colors.brand.primary }]}>
-            New
-          </AppText>
-        </Pressable>
           </ScrollView>
         </Animated.View>
       )}
@@ -226,7 +276,7 @@ export const HomeAccountsBar = memo(function HomeAccountsBar({
 const s = StyleSheet.create({
   container: {
     marginTop: Spacing['2'],
-    marginBottom: Spacing['1'],
+    marginBottom: Spacing['2'],
   },
   headerRow: {
     flexDirection: 'row',
@@ -234,110 +284,143 @@ const s = StyleSheet.create({
     alignItems: 'center',
     marginBottom: Spacing['2'],
   },
-  titleGroup: {
+  dropdownBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: Radius.full,
+    gap: 8,
+    paddingLeft: 7,
+    paddingRight: 12,
+    height: 40,
+    borderRadius: Radius.md,
     borderWidth: 1,
+    ...Platform.select({
+      ios: { shadowColor: '#000', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.04, shadowRadius: 4 },
+      android: { elevation: 1 },
+    }),
   },
-  titleText: {
-    fontSize: 12,
-    fontWeight: '800',
-    letterSpacing: 0.8,
-    includeFontPadding: false,
+  triggerIcon: {
+    width: 26,
+    height: 26,
+    borderRadius: 8,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  triggerLabel: {
+    fontFamily: FontFamily.semiBold,
+    fontSize: 13.5,
+    lineHeight: 18,
   },
   countBadge: {
+    minWidth: 20,
+    height: 20,
     paddingHorizontal: 6,
-    paddingVertical: 1,
-    borderRadius: Radius.full,
+    borderRadius: 6,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   countText: {
-    fontSize: 10,
-    fontWeight: '700',
-    includeFontPadding: false,
+    fontFamily: FontFamily.bold,
+    fontSize: 11.5,
+    lineHeight: 14,
   },
   manageBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 2,
+    paddingVertical: 6,
+    paddingHorizontal: 4,
   },
   manageText: {
-    fontSize: 12.5,
-    fontWeight: '700',
-    includeFontPadding: false,
+    fontFamily: FontFamily.semiBold,
+    fontSize: 13,
+    lineHeight: 18,
   },
   scrollView: {
     marginHorizontal: -Spacing['5'],
   },
   scrollContent: {
     paddingHorizontal: Spacing['5'],
-    gap: 8,
+    gap: 10,
     alignItems: 'center',
-    paddingVertical: 2,
+    paddingVertical: 4,
   },
-  pill: {
+  accountCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: Radius.full,
+    gap: 10,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    borderRadius: Radius.lg,
     borderWidth: 1,
-    minHeight: 38,
+    minHeight: 54,
     ...Platform.select({
-      ios: { shadowColor: '#000', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.05, shadowRadius: 3 },
+      ios: { shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.05, shadowRadius: 6 },
       android: { elevation: 1 },
     }),
   },
-  allIconWrap: {
-    width: 24,
-    height: 24,
-    borderRadius: 12,
-    alignItems: 'center',
-    justifyContent: 'center',
+  iconContainer: {
+    position: 'relative',
   },
   accIconWrap: {
-    width: 24,
-    height: 24,
-    borderRadius: 12,
+    width: 34,
+    height: 34,
+    borderRadius: 10,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  pillTextWrap: {
-    gap: 0.5,
+  primaryStarBadge: {
+    position: 'absolute',
+    top: -3,
+    right: -3,
+    width: 14,
+    height: 14,
+    borderRadius: 7,
+    borderWidth: 1.5,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  cardTextWrap: {
+    gap: 2,
   },
   nameRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    maxWidth: 100,
+    gap: 6,
   },
-  pillLabel: {
-    fontSize: 11,
-    fontWeight: '700',
-    includeFontPadding: false,
+  cardLabel: {
+    fontFamily: FontFamily.semiBold,
+    fontSize: 13,
+    lineHeight: 17,
+    maxWidth: 112,
   },
-  pillBalance: {
-    fontSize: 10.5,
-    fontWeight: '600',
-    includeFontPadding: false,
+  primaryPill: {
+    paddingHorizontal: 6,
+    paddingVertical: 1.5,
+    borderRadius: 5,
+    flexShrink: 0,
   },
-  addPill: {
+  primaryPillText: {
+    fontFamily: FontFamily.bold,
+    fontSize: 10,
+    lineHeight: 13,
+  },
+  cardBalance: {
+    fontFamily: FontFamily.medium,
+    fontSize: 12,
+    lineHeight: 16,
+  },
+  addCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: Radius.full,
+    gap: 6,
+    paddingHorizontal: 14,
+    borderRadius: Radius.lg,
     borderWidth: 1,
     borderStyle: 'dashed',
-    minHeight: 38,
+    minHeight: 54,
   },
-  addPillText: {
-    fontSize: 11.5,
-    fontWeight: '700',
-    includeFontPadding: false,
+  addCardText: {
+    fontFamily: FontFamily.semiBold,
+    fontSize: 13,
   },
 });

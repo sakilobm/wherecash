@@ -1,20 +1,20 @@
 /**
  * @file index.tsx
  * @architecture Presentation Layer — Lean View Shell
- * @description Modernized Home dashboard screen view shell (< 140 lines).
- *   Reads a single headless contract from useHomeScreen and renders modular atomic sections:
- *   HomeBalanceCard, HomeQuickActions, ThisMonthOverview, HomeSpendingSection,
- *   HomeRecentActivitySection, and HomeUpcomingPaymentsSection.
- *   Zero business logic, zero store imports, zero clutter.
- * @associatedFiles src/features/dashboard/hooks/useHomeScreen.ts,
- *   src/features/dashboard/components/ (HomeBalanceCard, HomeQuickActions, ThisMonthOverview,
- *   HomeSpendingSection, HomeRecentActivitySection, HomeUpcomingPaymentsSection)
+ * @description Calm, elevated 5-zone Home dashboard:
+ *   1. Ambient gradient canvas + Header (Avatar, Greeting, Eye Privacy, Bell)
+ *   2. Stacked Hero Balance Card (with Accounts shortcut)
+ *   3. 4 calm unified Quick Actions
+ *   4. Grouped This Month card (with Analytics › link)
+ *   5. Top 3 Recent Activity (with See all › link)
+ * @associatedFiles src/features/dashboard/hooks/useHomeScreen.ts
  */
 
 import React, { useEffect } from 'react';
-import { View, StyleSheet, ScrollView, RefreshControl, Pressable } from 'react-native';
+import { View, StyleSheet, ScrollView, RefreshControl, Pressable, Platform } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
+import Svg, { Defs, RadialGradient, Stop, Rect } from 'react-native-svg';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import * as Haptics from 'expo-haptics';
@@ -22,6 +22,7 @@ import * as Haptics from 'expo-haptics';
 import { useHomeScreen } from '@features/dashboard/hooks/useHomeScreen';
 import { useSplashStore } from '@store/splashStore';
 import { useNotificationStore } from '@store/notificationStore';
+import { usePreferencesStore } from '@store/preferencesStore';
 import { getAvatar } from '@constants/avatars';
 import { useTheme } from '@hooks/useTheme';
 import { Spacing, Layout, FontFamily } from '@constants/index';
@@ -33,17 +34,16 @@ import { QuickAddSheet } from '@components/home/QuickAddSheet';
 import { TransferSheet } from '@components/home/TransferSheet';
 import { EditTransactionSheet } from '@components/transactions/EditTransactionSheet';
 
-import { HomeAccountsBar } from '@features/dashboard/components/HomeAccountsBar';
 import { HomeBalanceCard } from '@features/dashboard/components/HomeBalanceCard';
 import { HomeQuickActions } from '@features/dashboard/components/HomeQuickActions';
-import { ThisMonthOverview } from '@features/dashboard/components/ThisMonthOverview';
-import { HomeSpendingSection } from '@features/dashboard/components/HomeSpendingSection';
+import { WeeklySpendingCard } from '@features/dashboard/components/WeeklySpendingCard';
 import { HomeRecentActivitySection } from '@features/dashboard/components/HomeRecentActivitySection';
-import { HomeUpcomingPaymentsSection } from '@features/dashboard/components/HomeUpcomingPaymentsSection';
 
 export default function HomeScreen() {
   const { colors, isDark } = useTheme();
   const setAppReady = useSplashStore((s) => s.setAppReady);
+  const hideBalance = usePreferencesStore((s) => s.hideBalance);
+  const toggleHideBalance = usePreferencesStore((s) => s.toggleHideBalance);
 
   useEffect(() => {
     setAppReady(true);
@@ -53,7 +53,6 @@ export default function HomeScreen() {
     dashboard,
     user,
     symbol,
-    plannedPayments,
     addSheet,
     transferSheet,
     quickActions,
@@ -68,6 +67,11 @@ export default function HomeScreen() {
   const { data, isLoading, isError, isEmpty, refresh } = dashboard;
   const avatar = getAvatar(user.avatarId);
 
+  const iconBtnStyle = {
+    backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(255,255,255,0.92)',
+    borderColor: isDark ? 'rgba(255,255,255,0.10)' : 'rgba(15,23,42,0.06)',
+  };
+
   if (isError) {
     return (
       <SafeAreaView style={[s.safeArea, { backgroundColor: colors.background.primary }]}>
@@ -78,6 +82,36 @@ export default function HomeScreen() {
 
   return (
     <SafeAreaView style={[s.safeArea, { backgroundColor: colors.background.primary }]} edges={['top']}>
+      {/* ── Calm Ambient Background Gradient + Soft Blurred Aurora Glows ── */}
+      <LinearGradient
+        colors={
+          isDark
+            ? ['#151232', '#0D1224', colors.background.primary]
+            : ['#EAE6FF', '#F3F4FD', colors.background.primary]
+        }
+        locations={[0, 0.35, 0.65]}
+        style={s.ambientBg}
+        pointerEvents="none"
+      />
+      <View pointerEvents="none" style={s.auroraOverlay}>
+        <Svg width="100%" height="100%" viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice">
+          <Defs>
+            <RadialGradient id="glowMid" cx="85%" cy="46%" r="52%">
+              <Stop offset="0%" stopColor={isDark ? '#6C63FF' : '#8B7BFF'} stopOpacity={isDark ? 0.20 : 0.16} />
+              <Stop offset="45%" stopColor={isDark ? '#6C63FF' : '#A78BFA'} stopOpacity={isDark ? 0.08 : 0.07} />
+              <Stop offset="100%" stopColor={isDark ? '#6C63FF' : '#A78BFA'} stopOpacity={0} />
+            </RadialGradient>
+            <RadialGradient id="glowBottom" cx="12%" cy="82%" r="55%">
+              <Stop offset="0%" stopColor={isDark ? '#38BDF8' : '#7DD3FC'} stopOpacity={isDark ? 0.16 : 0.18} />
+              <Stop offset="45%" stopColor={isDark ? '#38BDF8' : '#BAE6FD'} stopOpacity={isDark ? 0.06 : 0.07} />
+              <Stop offset="100%" stopColor={isDark ? '#38BDF8' : '#BAE6FD'} stopOpacity={0} />
+            </RadialGradient>
+          </Defs>
+          <Rect x="0" y="0" width="400" height="800" fill="url(#glowMid)" />
+          <Rect x="0" y="0" width="400" height="800" fill="url(#glowBottom)" />
+        </Svg>
+      </View>
+
       <ScrollView
         contentContainerStyle={[s.scroll, { paddingBottom: Layout.tabBarHeight + Spacing['8'] }]}
         showsVerticalScrollIndicator={false}
@@ -85,22 +119,41 @@ export default function HomeScreen() {
           <RefreshControl
             refreshing={isLoading && data !== null}
             onRefresh={refresh}
-            tintColor={colors.brand.primary}
+            tintColor={isDark ? colors.brand.secondary : colors.text.brand}
           />
         }
       >
-        {/* ── Top Header ── */}
+        {/* ── Zone 1: Clean Header (Avatar + Greeting | Eye + Bell) ── */}
         <View style={s.header}>
           <LinearGradient colors={avatar.gradient} style={s.avatar}>
             <AppText style={s.avatarEmoji}>{avatar.emoji}</AppText>
           </LinearGradient>
 
           <View style={s.greetingBlock}>
-            <AppText variant="caption" color={colors.text.tertiary}>Good day,</AppText>
+            <AppText variant="caption" color={colors.text.secondary} style={s.greetingSub}>
+              Good day
+            </AppText>
             <AppText variant="headingSM" color={colors.text.primary} style={s.greetingName}>
               {user.firstName} 👋
             </AppText>
           </View>
+
+          <Pressable
+            onPress={() => {
+              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+              toggleHideBalance();
+            }}
+            hitSlop={8}
+            accessibilityRole="button"
+            accessibilityLabel={hideBalance ? 'Show balances' : 'Hide balances'}
+            style={({ pressed }) => [s.iconBtn, iconBtnStyle, { opacity: pressed ? 0.72 : 1 }]}
+          >
+            <Ionicons
+              name={hideBalance ? 'eye-off-outline' : 'eye-outline'}
+              size={19}
+              color={colors.text.primary}
+            />
+          </Pressable>
 
           <Pressable
             onPress={() => {
@@ -110,19 +163,12 @@ export default function HomeScreen() {
             hitSlop={8}
             accessibilityRole="button"
             accessibilityLabel={unreadCount > 0 ? `Notifications, ${unreadCount} unread` : 'Notifications'}
-            style={({ pressed }) => [
-              s.bellBtn,
-              {
-                backgroundColor: isDark ? 'rgba(255, 255, 255, 0.06)' : 'rgba(0, 0, 0, 0.03)',
-                borderColor: isDark ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.08)',
-                opacity: pressed ? 0.85 : 1,
-              },
-            ]}
+            style={({ pressed }) => [s.iconBtn, iconBtnStyle, { opacity: pressed ? 0.72 : 1 }]}
           >
             <Ionicons
               name={unreadCount > 0 ? 'notifications' : 'notifications-outline'}
-              size={20}
-              color={unreadCount > 0 ? colors.brand.primary : colors.text.primary}
+              size={19}
+              color={unreadCount > 0 ? (isDark ? colors.brand.secondary : colors.text.brand) : colors.text.primary}
             />
             {unreadCount > 0 && (
               <View style={[s.bellBadge, { backgroundColor: colors.status.expense, borderColor: colors.background.primary }]}>
@@ -132,65 +178,40 @@ export default function HomeScreen() {
           </Pressable>
         </View>
 
-        {/* ── Interactive Quick Accounts Carousel ── */}
-        <HomeAccountsBar
-          accounts={data?.accounts ?? []}
-          symbol={symbol}
-          totalBalance={data?.totalBalance ?? 0}
-          onManagePress={() => router.push('/accounts')}
-          onNewAccountPress={() => router.push('/accounts')}
-        />
-
-        {/* ── Available Balance Card (Emerald Luxury) ── */}
+        {/* ── Zone 2: Stacked Hero Balance Card ── */}
         <HomeBalanceCard
           totalBalance={data?.totalBalance ?? 0}
           currency={user.currency}
           symbol={symbol}
           isLoading={isLoading && data === null}
           netSavings={data?.monthSummary?.netSavings ?? 0}
+          accountCount={data?.accounts?.length ?? 0}
           onManagePress={() => router.push('/accounts')}
         />
 
-        {/* ── High-Visibility Tactile Quick Actions ── */}
+        {/* ── Zone 3: Calm Unified Quick Actions ── */}
         <HomeQuickActions actions={quickActions} />
 
         {/* ── Content or First Time Setup ── */}
         {isEmpty ? (
-          <View style={{ marginTop: Spacing['6'] }}>
+          <View style={s.emptyWrap}>
             <HomeSetupPrompt onLogExpense={() => addSheet.open('expense')} />
           </View>
         ) : (
           <>
-            {/* 3-Card Monthly Overview + Financial Insights */}
-            <ThisMonthOverview
-              totalIncome={data?.monthSummary?.totalIncome ?? 0}
-              totalExpense={data?.monthSummary?.totalExpense ?? 0}
-              netSavings={data?.monthSummary?.netSavings ?? 0}
+            {/* ── Zone 4: Interactive Weekly / Monthly Spending Chart (+ Analytics ›) ── */}
+            <WeeklySpendingCard
               symbol={symbol}
+              totalIncome={data?.monthSummary?.totalIncome ?? 0}
+              netSavings={data?.monthSummary?.netSavings ?? 0}
             />
 
-            {/* Top 3 Spending Categories */}
-            {data && data.spendingByCategory.length > 0 && (
-              <HomeSpendingSection
-                categories={data.spendingByCategory}
-                symbol={symbol}
-              />
-            )}
-
-            {/* Top 3 Recent Activity */}
+            {/* ── Zone 5: Top 3 Recent Activity (+ See all ›) ── */}
             {data && data.recentTransactions.length > 0 && (
               <HomeRecentActivitySection
                 transactions={data.recentTransactions}
                 symbol={symbol}
                 onTransactionPress={handleTransactionPress}
-              />
-            )}
-
-            {/* Top 2 Upcoming Payments */}
-            {plannedPayments && plannedPayments.length > 0 && (
-              <HomeUpcomingPaymentsSection
-                payments={plannedPayments}
-                symbol={symbol}
               />
             )}
           </>
@@ -213,13 +234,41 @@ export default function HomeScreen() {
 
 const s = StyleSheet.create({
   safeArea: { flex: 1 },
+  ambientBg: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: 460,
+  },
+  auroraOverlay: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+  },
   scroll: { paddingHorizontal: Spacing['5'], paddingTop: Spacing['3'] },
-  header: { flexDirection: 'row', alignItems: 'center', marginBottom: Spacing['3'], gap: Spacing['3'] },
-  avatar: { width: 46, height: 46, borderRadius: 23, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
-  avatarEmoji: { fontSize: 24, lineHeight: 30 },
+  header: { flexDirection: 'row', alignItems: 'center', marginBottom: Spacing['5'], gap: Spacing['2'] + 2 },
+  avatar: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', overflow: 'hidden', marginRight: 2 },
+  avatarEmoji: { fontSize: 22, lineHeight: 28 },
   greetingBlock: { flex: 1, gap: 1 },
-  greetingName: { lineHeight: 26 },
-  bellBtn: { width: 40, height: 40, borderRadius: 20, borderWidth: 1, alignItems: 'center', justifyContent: 'center', position: 'relative' },
+  greetingSub: { fontFamily: FontFamily.medium, fontSize: 12 },
+  greetingName: { fontFamily: FontFamily.bold, fontSize: 18, lineHeight: 24 },
+  iconBtn: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    position: 'relative',
+    ...Platform.select({
+      ios: { shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.06, shadowRadius: 6 },
+      android: { elevation: 1 },
+    }),
+  },
   bellBadge: { position: 'absolute', top: -1, right: -1, minWidth: 16, height: 16, borderRadius: 8, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 2, borderWidth: 1.5 },
   bellBadgeText: { fontSize: 9, fontFamily: FontFamily.extraBold, lineHeight: 11, textAlign: 'center', color: '#FFFFFF', includeFontPadding: false },
+  emptyWrap: { marginTop: Spacing['6'] },
 });

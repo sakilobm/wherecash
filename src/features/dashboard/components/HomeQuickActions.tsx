@@ -1,19 +1,17 @@
 /**
  * @file HomeQuickActions.tsx
  * @architecture Presentation Layer — Atomic Component
- * @description Highly visible, tactile quick action buttons for Home screen.
- *   Solves low affordance issues with bold icons, card elevation, soft colored drop shadows,
- *   and anti-clipping Android text labels.
+ * @description Calm, unified quick-action buttons inspired by modern fintech apps.
+ *   Uses soft neutral cards with subtle accent icons (no loud competing borders).
  */
 
 import React, { memo } from 'react';
 import { View, StyleSheet, Pressable, Platform } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { LinearGradient } from 'expo-linear-gradient';
 import * as Haptics from 'expo-haptics';
 import { AppText } from '@components/AppText';
 import { useTheme } from '@hooks/useTheme';
-import { Radius, Spacing } from '@constants/index';
+import { Spacing, FontFamily } from '@constants/index';
 
 export interface QuickActionItem {
   key: string;
@@ -30,6 +28,9 @@ interface HomeQuickActionsProps {
 
 export const HomeQuickActions = memo(function HomeQuickActions({ actions }: HomeQuickActionsProps) {
   const { colors, isDark } = useTheme();
+  const accent = isDark ? colors.brand.secondary : '#5B52E8';
+  const tileBg = isDark ? colors.background.tertiary : '#FFFFFF';
+  const innerBg = isDark ? 'rgba(167,139,250,0.14)' : 'rgba(108,99,255,0.09)';
 
   return (
     <View style={s.container}>
@@ -37,59 +38,38 @@ export const HomeQuickActions = memo(function HomeQuickActions({ actions }: Home
         <Pressable
           key={item.key}
           onPress={() => {
-            Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+            Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
             item.action();
           }}
+          accessibilityRole="button"
+          accessibilityLabel={item.label}
           style={({ pressed }) => [
             s.actionItem,
             {
-              transform: [{ scale: pressed ? 0.93 : 1 }],
-              opacity: pressed ? 0.85 : 1,
+              transform: [{ scale: pressed ? 0.94 : 1 }],
+              opacity: pressed ? 0.8 : 1,
             },
           ]}
         >
-          {/* Tactile Button Card */}
           <View
             style={[
               s.buttonCard,
               {
-                backgroundColor: isDark
-                  ? 'rgba(255, 255, 255, 0.05)'
-                  : '#FFFFFF',
-                borderColor: isDark
-                  ? item.color + '45'
-                  : item.color + '35',
-                shadowColor: item.color,
+                backgroundColor: tileBg,
+                borderColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(15,23,42,0.05)',
               },
             ]}
           >
-            {/* Subtle gloss gradient overlay */}
-            <LinearGradient
-              colors={
-                isDark
-                  ? [item.color + '25', item.color + '0A']
-                  : [item.color + '1F', item.color + '0A']
-              }
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 1 }}
-              style={StyleSheet.absoluteFill}
-            />
-
-            {/* Icon Container */}
-            <View style={[s.iconBox, { backgroundColor: item.color + '1C' }]}>
-              <Ionicons name={item.icon} size={24} color={item.color} />
+            <View style={[s.iconBox, { backgroundColor: innerBg }]}>
+              <Ionicons name={item.icon} size={22} color={accent} />
             </View>
           </View>
 
-          {/* Label with anti-clipping safety */}
           <AppText
-            style={[
-              s.label,
-              {
-                color: isDark ? colors.text.primary : '#1F2937',
-              },
-            ]}
+            style={[s.label, { color: colors.text.primary }]}
             numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.82}
           >
             {item.label}
           </AppText>
@@ -104,39 +84,39 @@ const s = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginVertical: Spacing['3'],
+    marginBottom: Spacing['6'],
     paddingHorizontal: 2,
   },
   actionItem: {
     flex: 1,
     alignItems: 'center',
-    gap: 7,
+    gap: 8,
   },
   buttonCard: {
-    width: 62,
-    height: 62,
+    width: 60,
+    height: 60,
     borderRadius: 20,
-    borderWidth: 1.5,
-    overflow: 'hidden',
+    borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.18,
-    shadowRadius: 8,
-    elevation: 4,
+    ...Platform.select({
+      ios: { shadowColor: '#0F172A', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.06, shadowRadius: 10 },
+      android: { elevation: 2 },
+    }),
   },
   iconBox: {
-    width: 42,
-    height: 42,
-    borderRadius: 14,
+    width: 40,
+    height: 40,
+    borderRadius: 13,
     alignItems: 'center',
     justifyContent: 'center',
   },
   label: {
+    fontFamily: FontFamily.medium,
     fontSize: 12,
-    fontWeight: '700',
+    lineHeight: 17,
     textAlign: 'center',
-    includeFontPadding: false,
-    paddingHorizontal: 2,
+    width: '100%',
+    paddingVertical: 1,
   },
 });

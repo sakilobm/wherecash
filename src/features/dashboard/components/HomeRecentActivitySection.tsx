@@ -56,8 +56,9 @@ export const HomeRecentActivitySection = memo(function HomeRecentActivitySection
   const topTransactions = transactions.slice(0, 3);
   if (topTransactions.length === 0) return null;
 
-  const cardBg = isDark ? 'rgba(255, 255, 255, 0.04)' : '#FFFFFF';
-  const cardBorder = isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(0, 0, 0, 0.06)';
+  const cardBg = isDark ? colors.background.tertiary : '#FFFFFF';
+  const cardBorder = isDark ? 'rgba(255,255,255,0.08)' : 'rgba(15,23,42,0.06)';
+  const accent = isDark ? colors.brand.secondary : '#5B52E8';
 
   return (
     <View style={s.container}>
@@ -73,7 +74,7 @@ export const HomeRecentActivitySection = memo(function HomeRecentActivitySection
           }}
           hitSlop={8}
         >
-          <AppText style={[s.seeAll, { color: colors.brand.primary }]}>See all</AppText>
+          <AppText style={[s.seeAll, { color: accent }]}>See all</AppText>
         </Pressable>
       </View>
 
