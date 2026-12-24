@@ -292,7 +292,7 @@ export const WeeklySpendingCard = memo(function WeeklySpendingCard({
           <View style={s.statChip}>
             <Ionicons name="arrow-up" size={12} color={colors.status.income} />
             <AppText style={[s.footerText, { color: colors.text.primary }]}>
-              {formatAmt(totalIncome)}
+              In {formatAmt(totalIncome)}
             </AppText>
           </View>
           <View style={s.statChip}>
@@ -302,6 +302,7 @@ export const WeeklySpendingCard = memo(function WeeklySpendingCard({
               color={netSavings >= 0 ? accent : colors.status.expense}
             />
             <AppText style={[s.footerText, { color: colors.text.primary }]}>
+              Net{' '}
               {hideBalance
                 ? `${symbol}••••`
                 : `${netSavings >= 0 ? '' : '-'}${formatAmt(Math.abs(netSavings))}`}

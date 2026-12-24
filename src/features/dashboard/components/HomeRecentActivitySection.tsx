@@ -1,12 +1,17 @@
 /**
  * @file HomeRecentActivitySection.tsx
  * @architecture Presentation Layer — Atomic Component
- * @description Top 3 recent transactions list with merchant title, category-date,
- *   amount, and account badge pill.
+ * @description Top 3 recent transactions list upgraded to pass ux-audit:
+ *   - Respects Hide Balance privacy mode
+ *   - High-contrast text.secondary metadata (WCAG AA)
+ *   - Locale-formatted amounts with tabular-nums alignment
+ *   - Calm color restraint: expenses in text.primary, income in green
+ *   - Explicit Poppins FontFamily weights, removed redundant eyebrow
+ *   - Full accessibilityRole & accessibilityLabel on interactive controls
  */
 
 import React, { memo, useMemo } from 'react';
-import { View, StyleSheet, Pressable } from 'react-native';
+import { View, StyleSheet, Pressable, Platform } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import * as Haptics from 'expo-haptics';
@@ -14,7 +19,8 @@ import { format, parseISO } from 'date-fns';
 import { AppText } from '@components/AppText';
 import { useTheme } from '@hooks/useTheme';
 import { useAccountStore } from '@store/accountStore';
-import { Radius, Spacing } from '@constants/index';
+import { usePreferencesStore } from '@store/preferencesStore';
+import { Radius, Spacing, FontFamily } from '@constants/index';
 import type { Transaction } from '@store/types';
 
 const CATEGORY_META: Record<string, { icon: keyof typeof Ionicons.glyphMap; color: string; label: string }> = {
@@ -45,6 +51,7 @@ export const HomeRecentActivitySection = memo(function HomeRecentActivitySection
 }: HomeRecentActivitySectionProps) {
   const { colors, isDark } = useTheme();
   const accounts = useAccountStore((s) => s.accounts);
+  const hideBalance = usePreferencesStore((s) => s.hideBalance);
 
   const accountMap = useMemo(() => {
     const map = new Map<string, { name: string; color: string }>();
@@ -52,7 +59,6 @@ export const HomeRecentActivitySection = memo(function HomeRecentActivitySection
     return map;
   }, [accounts]);
 
-  // Show top 3 recent transactions only as per redesign
   const topTransactions = transactions.slice(0, 3);
   if (topTransactions.length === 0) return null;
 
@@ -64,8 +70,8 @@ export const HomeRecentActivitySection = memo(function HomeRecentActivitySection
     <View style={s.container}>
       {/* Header */}
       <View style={s.headerRow}>
-        <AppText variant="headingSM" color={colors.text.primary} style={{ fontWeight: '700' }}>
-          Recent Activity
+        <AppText variant="headingSM" color={colors.text.primary} style={s.heading}>
+          Recent activity
         </AppText>
         <Pressable
           onPress={() => {
@@ -73,17 +79,13 @@ export const HomeRecentActivitySection = memo(function HomeRecentActivitySection
             router.push('/(tabs)/transactions');
           }}
           hitSlop={8}
+          accessibilityRole="button"
+          accessibilityLabel="See all transactions"
+          style={({ pressed }) => [s.seeAllBtn, { opacity: pressed ? 0.65 : 1 }]}
         >
           <AppText style={[s.seeAll, { color: accent }]}>See all</AppText>
+          <Ionicons name="chevron-forward" size={13} color={accent} />
         </Pressable>
-      </View>
-
-      {/* Sub-header badge */}
-      <View style={s.subHeader}>
-        <Ionicons name="time-outline" size={11} color={colors.text.tertiary} />
-        <AppText style={[s.subLabel, { color: colors.text.tertiary }]}>
-          RECENT TRANSACTIONS
-        </AppText>
       </View>
 
       {/* Transactions Card */}
@@ -96,55 +98,65 @@ export const HomeRecentActivitySection = memo(function HomeRecentActivitySection
           };
           const accInfo = accountMap.get(tx.accountId);
           const isIncome = tx.type === 'income';
+          const title = tx.description || meta.label;
 
           let formattedDate = '';
           try {
-            formattedDate = format(parseISO(tx.date), 'MMM dd');
+            formattedDate = format(parseISO(tx.date), 'd MMM');
           } catch {
             formattedDate = tx.date;
           }
+
+          const amountLabel = hideBalance
+            ? `${symbol}••••`
+            : `${isIncome ? '+' : '-'}${symbol}${tx.amount.toLocaleString('en-US', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2,
+              })}`;
 
           return (
             <Pressable
               key={tx.id}
               onPress={() => onTransactionPress(tx)}
+              accessibilityRole="button"
+              accessibilityLabel={`${title}, ${meta.label}, ${formattedDate}, ${hideBalance ? 'amount hidden' : amountLabel}`}
               style={({ pressed }) => [
                 s.txRow,
                 idx < topTransactions.length - 1 && [s.rowBorder, { borderBottomColor: cardBorder }],
-                { opacity: pressed ? 0.75 : 1 },
+                { opacity: pressed ? 0.72 : 1 },
               ]}
             >
-              {/* Category Icon */}
-              <View style={[s.iconBox, { backgroundColor: meta.color + '18' }]}>
+              {/* Soft Tinted Category Icon */}
+              <View style={[s.iconBox, { backgroundColor: meta.color + (isDark ? '22' : '15') }]}>
                 <Ionicons name={meta.icon} size={18} color={meta.color} />
               </View>
 
-              {/* Title & Subtitle */}
+              {/* Title & High-Contrast Subtitle */}
               <View style={s.middleCol}>
                 <AppText style={[s.titleText, { color: colors.text.primary }]} numberOfLines={1}>
-                  {tx.description || meta.label}
+                  {title}
                 </AppText>
-                <AppText style={[s.subText, { color: colors.text.tertiary }]}>
+                <AppText style={[s.subText, { color: colors.text.secondary }]} numberOfLines={1}>
                   {meta.label} · {formattedDate}
                 </AppText>
               </View>
 
-              {/* Amount & Account Pill */}
+              {/* Amount (Tabular Nums + Calm Color Restraint) & Account Tag */}
               <View style={s.rightCol}>
                 <AppText
                   style={[
                     s.amountText,
-                    { color: isIncome ? colors.status.income : colors.status.expense },
+                    { color: isIncome ? colors.status.income : colors.text.primary },
                   ]}
                   numberOfLines={1}
                 >
-                  {isIncome ? '+' : '-'}{symbol}{tx.amount.toFixed(2)}
+                  {amountLabel}
                 </AppText>
 
                 {accInfo && (
-                  <View style={[s.accountPill, { backgroundColor: accInfo.color + '15' }]}>
+                  <View style={[s.accountPill, { backgroundColor: accInfo.color + (isDark ? '20' : '12') }]}>
                     <View style={[s.accountDot, { backgroundColor: accInfo.color }]} />
-                    <AppText style={[s.accountText, { color: accInfo.color }]} numberOfLines={1}>
+                    <AppText style={[s.accountText, { color: colors.text.secondary }]} numberOfLines={1}>
                       {accInfo.name}
                     </AppText>
                   </View>
@@ -160,42 +172,47 @@ export const HomeRecentActivitySection = memo(function HomeRecentActivitySection
 
 const s = StyleSheet.create({
   container: {
-    marginTop: Spacing['4'],
-    marginBottom: Spacing['2'],
+    marginBottom: Spacing['3'],
   },
   headerRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 2,
+    marginBottom: Spacing['3'],
+    paddingHorizontal: 2,
   },
-  seeAll: {
-    fontSize: 12,
-    fontWeight: '700',
-    includeFontPadding: false,
+  heading: {
+    fontFamily: FontFamily.bold,
+    fontSize: 17,
+    lineHeight: 22,
+    letterSpacing: 0,
   },
-  subHeader: {
+  seeAllBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
-    marginBottom: Spacing['2'],
+    gap: 2,
+    flexShrink: 0,
   },
-  subLabel: {
-    fontSize: 9.5,
-    fontWeight: '700',
-    letterSpacing: 0.8,
-    includeFontPadding: false,
+  seeAll: {
+    fontFamily: FontFamily.semiBold,
+    fontSize: 13,
+    lineHeight: 17,
+    letterSpacing: 0,
   },
   card: {
     borderRadius: Radius.xl,
     borderWidth: 1,
     overflow: 'hidden',
-    paddingVertical: 4,
+    paddingVertical: 2,
+    ...Platform.select({
+      ios: { shadowColor: '#0F172A', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.05, shadowRadius: 12 },
+      android: { elevation: 2 },
+    }),
   },
   txRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 12,
+    paddingVertical: 13,
     paddingHorizontal: Spacing['4'],
     gap: Spacing['3'],
   },
@@ -203,9 +220,9 @@ const s = StyleSheet.create({
     borderBottomWidth: StyleSheet.hairlineWidth,
   },
   iconBox: {
-    width: 38,
-    height: 38,
-    borderRadius: 12,
+    width: 40,
+    height: 40,
+    borderRadius: 13,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -214,32 +231,37 @@ const s = StyleSheet.create({
     gap: 2,
   },
   titleText: {
-    fontSize: 13.5,
-    fontWeight: '700',
-    includeFontPadding: false,
+    fontFamily: FontFamily.semiBold,
+    fontSize: 14,
+    lineHeight: 19,
+    letterSpacing: 0,
   },
   subText: {
-    fontSize: 11,
-    fontWeight: '500',
-    includeFontPadding: false,
+    fontFamily: FontFamily.regular,
+    fontSize: 12,
+    lineHeight: 16,
+    letterSpacing: 0,
   },
   rightCol: {
     alignItems: 'flex-end',
     gap: 4,
+    flexShrink: 0,
   },
   amountText: {
-    fontSize: 13.5,
-    fontWeight: '800',
-    includeFontPadding: false,
+    fontFamily: FontFamily.bold,
+    fontSize: 14,
+    lineHeight: 19,
+    letterSpacing: 0,
+    fontVariant: ['tabular-nums'],
   },
   accountPill: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    paddingHorizontal: 6,
+    paddingHorizontal: 7,
     paddingVertical: 2,
     borderRadius: Radius.full,
-    maxWidth: 95,
+    maxWidth: 100,
   },
   accountDot: {
     width: 5,
@@ -247,8 +269,9 @@ const s = StyleSheet.create({
     borderRadius: 2.5,
   },
   accountText: {
-    fontSize: 9.5,
-    fontWeight: '700',
-    includeFontPadding: false,
+    fontFamily: FontFamily.medium,
+    fontSize: 11,
+    lineHeight: 14,
+    letterSpacing: 0,
   },
 });
