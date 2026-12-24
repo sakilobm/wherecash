@@ -35,7 +35,6 @@ import { InteractiveGuidesSheet } from '@components/profile/InteractiveGuidesShe
 import { RateWhereCashModal } from '@components/support/RateWhereCashModal';
 import { EditProfileModal } from '@components/profile/EditProfileModal';
 import { formatBackupDate } from '@/utils/backupManager';
-import { useSecurityStore } from '@features/security/store/securityStore';
 import { ConfirmModal } from '@components/ConfirmModal';
 import { AppText } from '@components/AppText';
 import { useTheme } from '@hooks/useTheme';
@@ -57,7 +56,6 @@ export default function ProfileScreen() {
   const { colors, isDark, toggle } = useTheme();
   const screen = useProfileScreen();
   const { data, sheets, confirms, preferences, handlers } = screen;
-  const hasPin = useSecurityStore((s) => s.hasPin);
   const footerAnim = useEntrance(260);
 
   const appVersion = Constants.expoConfig?.version ?? '1.0.0';
@@ -112,7 +110,7 @@ export default function ProfileScreen() {
           />
           <SettingRow icon="globe-outline" iconColor={colors.status.savings} label="Currency & Region" subtitle={`${data.user?.currency ?? 'USD'} · ${CURRENCY_SYMBOLS[data.user?.currency ?? 'USD']}`} onPress={sheets.currency.open} />
           <SettingRow icon="notifications-outline" iconColor={colors.status.savings} label="Notifications" subtitle={`${activeNotifs} of 4 enabled`} onPress={sheets.notifications.open} />
-          <SettingRow icon="shield-checkmark-outline" iconColor={colors.status.savings} label="Security & Privacy" subtitle={hasPin ? (preferences.security.autoLock ? 'PIN lock · Auto-lock on' : 'PIN lock enabled') : 'Tap to set a 4-digit PIN'} onPress={sheets.security.open} />
+          <SettingRow icon="shield-checkmark-outline" iconColor={colors.status.savings} label="Security & Privacy" subtitle={preferences.security.biometric ? (preferences.security.autoLock ? 'Fingerprint · Auto-lock on' : 'Fingerprint lock on') : 'Fingerprint lock off'} onPress={sheets.security.open} />
           <SettingRow icon="phone-portrait-outline" iconColor={colors.status.savings} label="Vibration & Haptics" subtitle={preferences.haptics.level === 'off' ? 'Off' : `${preferences.haptics.level.charAt(0).toUpperCase() + preferences.haptics.level.slice(1)} strength`} onPress={sheets.haptics.open} isLast />
         </SectionCard>
 

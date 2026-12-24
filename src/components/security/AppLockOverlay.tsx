@@ -1,53 +1,72 @@
 /**
  * @file AppLockOverlay.tsx
- * @architecture Presentation Layer — Global Security Gate
- * @description Full-screen PIN lock overlay mounted at root layout. Checks
- *   SecureStore PIN on cold launch and auto-locks after 5 minutes in background
- *   when Auto-Lock is enabled.
+ * @architecture Presentation Layer — Global Biometric Lock Gate
+ * @description Full-screen Fingerprint / Face ID lock overlay mounted at root layout.
+ *   Locks on cold launch when biometric lock is enabled and re-locks after
+ *   5 minutes in background when Auto-Lock is enabled.
  */
 
-import React, { useEffect, useState, useCallback } from 'react';
-import { AppState, View, StyleSheet, Modal } from 'react-native';
+import React, { useEffect, useCallback, useRef } from 'react';
+import { AppState, View, StyleSheet, Modal, Pressable } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import * as Haptics from 'expo-haptics';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { AppText } from '@components/AppText';
-import { PinPad } from '@components/security/PinPad';
+import { CustomButton } from '@components/CustomButton';
 import { useTheme } from '@hooks/useTheme';
 import { usePreferencesStore } from '@store/preferencesStore';
 import { useSecurityStore } from '@features/security/store/securityStore';
 import {
   AUTO_LOCK_TIMEOUT_MS,
-  verifyAppPin,
+  authenticateWithBiometrics,
 } from '@features/security/services/securityService';
 import { Spacing, FontFamily } from '@constants/index';
 
 export function AppLockOverlay() {
   const { colors, isDark } = useTheme();
+  const biometricEnabled = usePreferencesStore((s) => s.biometricEnabled);
   const autoLockEnabled = usePreferencesStore((s) => s.autoLockEnabled);
-  const { isLocked, hasPin, hydrate, lock, unlock, setBackgroundedAt } = useSecurityStore();
+  const { isLocked, lock, unlock, setBackgroundedAt } = useSecurityStore();
+  const promptedRef = useRef(false);
 
-  const [pin, setPin] = useState('');
-  const [error, setError] = useState<string | null>(null);
-  const [shakeKey, setShakeKey] = useState(0);
-
-  // Hydrate SecureStore PIN status once on launch
+  // Lock on initial cold launch when Fingerprint lock is enabled
   useEffect(() => {
-    hydrate();
-  }, [hydrate]);
+    if (biometricEnabled) {
+      lock();
+    }
+  }, []);
+
+  const promptUnlock = useCallback(async () => {
+    const result = await authenticateWithBiometrics('Unlock WhereCash');
+    if (result.success) {
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      unlock();
+    } else {
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+    }
+  }, [unlock]);
+
+  // Auto-prompt once when locked screen appears
+  useEffect(() => {
+    if (isLocked && biometricEnabled && !promptedRef.current) {
+      promptedRef.current = true;
+      promptUnlock();
+    } else if (!isLocked) {
+      promptedRef.current = false;
+    }
+  }, [isLocked, biometricEnabled, promptUnlock]);
 
   // AppState listener for 5-minute Auto-Lock
   useEffect(() => {
     const sub = AppState.addEventListener('change', (nextState) => {
-      const store = useSecurityStore.getState();
-      if (!store.hasPin) return;
+      if (!usePreferencesStore.getState().biometricEnabled) return;
 
       if (nextState === 'background' || nextState === 'inactive') {
-        if (!store.backgroundedAt) {
+        if (!useSecurityStore.getState().backgroundedAt) {
           setBackgroundedAt(Date.now());
         }
       } else if (nextState === 'active') {
-        const bgAt = store.backgroundedAt;
+        const bgAt = useSecurityStore.getState().backgroundedAt;
         if (autoLockEnabled && bgAt && Date.now() - bgAt >= AUTO_LOCK_TIMEOUT_MS) {
           lock();
         }
@@ -58,29 +77,7 @@ export function AppLockOverlay() {
     return () => sub.remove();
   }, [autoLockEnabled, lock, setBackgroundedAt]);
 
-  const handlePinChange = useCallback(
-    async (next: string) => {
-      setError(null);
-      setPin(next);
-      if (next.length === 4) {
-        const valid = await verifyAppPin(next);
-        if (valid) {
-          Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-          setPin('');
-          unlock();
-        } else {
-          Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
-          setError('Incorrect PIN. Try again.');
-          setShakeKey((k) => k + 1);
-          setTimeout(() => setPin(''), 300);
-
-        }
-      }
-    },
-    [unlock]
-  );
-
-  if (!isLocked || !hasPin) return null;
+  if (!isLocked || !biometricEnabled) return null;
 
   const accent = isDark ? colors.brand.secondary : colors.brand.accent;
 
@@ -88,18 +85,30 @@ export function AppLockOverlay() {
     <Modal visible transparent={false} animationType="fade" statusBarTranslucent>
       <SafeAreaView style={[s.root, { backgroundColor: colors.background.primary }]}>
         <View style={s.header}>
-          <View style={[s.iconBox, { backgroundColor: accent + (isDark ? '22' : '14') }]}>
-            <Ionicons name="lock-closed" size={30} color={accent} />
-          </View>
-          <AppText variant="headingMD" color={colors.text.primary} style={s.title}>
+          <Pressable
+            onPress={promptUnlock}
+            accessibilityRole="button"
+            accessibilityLabel="Tap to unlock with fingerprint"
+            style={[s.iconBox, { backgroundColor: accent + (isDark ? '22' : '14') }]}
+          >
+            <Ionicons name="finger-print" size={44} color={accent} />
+          </Pressable>
+          <AppText variant="headingMD" color={colors.text.primary} align="center" style={s.title}>
             WhereCash is locked
           </AppText>
-          <AppText variant="bodySM" color={colors.text.secondary} align="center">
-            Enter your 4-digit PIN to continue
+          <AppText variant="bodySM" color={colors.text.secondary} align="center" style={s.sub}>
+            Verify with fingerprint or device passcode to continue
           </AppText>
         </View>
 
-        <PinPad value={pin} onChange={handlePinChange} error={error} shakeKey={shakeKey} />
+        <View style={s.btnWrap}>
+          <CustomButton
+            label="Unlock with Fingerprint"
+            onPress={promptUnlock}
+            size="lg"
+            leftIcon={<Ionicons name="finger-print" size={20} color={colors.white} />}
+          />
+        </View>
       </SafeAreaView>
     </Modal>
   );
@@ -115,12 +124,20 @@ const s = StyleSheet.create({
   },
   header: { alignItems: 'center', gap: Spacing['2'] },
   iconBox: {
-    width: 72,
-    height: 72,
-    borderRadius: 24,
+    width: 96,
+    height: 96,
+    borderRadius: 30,
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: Spacing['2'],
+    marginBottom: Spacing['3'],
   },
-  title: { fontFamily: FontFamily.bold, letterSpacing: -0.3 },
+  title: {
+    fontFamily: FontFamily.bold,
+    fontSize: 22,
+    lineHeight: 30,
+    letterSpacing: 0,
+    paddingHorizontal: Spacing['2'],
+  },
+  sub: { lineHeight: 20, maxWidth: 280 },
+  btnWrap: { width: '100%', maxWidth: 300 },
 });
