@@ -41,7 +41,7 @@ export interface NotifPrefs {
   weeklyReport: boolean;
   quietHours:   boolean;
   minAlertAmount: number;
-  channels: 'push' | 'email' | 'both';
+  channels: 'push' | 'in_app' | 'both';
   smartInsights: boolean;
 }
 
@@ -305,8 +305,9 @@ export function useProfileScreen() {
               // Fail silently in Expo Go / simulator without notification permission
             }
           })();
-        } else if (key === 'channels' && value === 'email') {
-          toast.info('Email delivery is not configured yet — alerts remain local only');
+        } else if (key === 'channels') {
+          const labels = { push: 'Device push alerts only', in_app: 'In-app inbox only', both: 'Device push & in-app alerts' } as const;
+          toast.info(labels[value as 'push' | 'in_app' | 'both'] ?? 'Delivery channel updated');
         } else if (key === 'smartInsights') {
           toast.info(value ? 'Smart Insights enabled in Analytics' : 'Smart Insights hidden in Analytics');
         }

@@ -37,9 +37,9 @@ const AMOUNTS = [
   { value: 100, label: '>$100' },
 ];
 
-const CHANNELS: { value: 'push' | 'email' | 'both'; label: string; icon: string }[] = [
-  { value: 'push', label: 'Push Only', icon: 'notifications-outline' },
-  { value: 'email', label: 'Email Only', icon: 'mail-outline' },
+const CHANNELS: { value: 'push' | 'in_app' | 'both'; label: string; icon: string }[] = [
+  { value: 'push', label: 'Device Push', icon: 'notifications-outline' },
+  { value: 'in_app', label: 'In-App Only', icon: 'albums-outline' },
   { value: 'both', label: 'Both', icon: 'phone-portrait-outline' },
 ];
 
@@ -237,7 +237,7 @@ export function NotifSheet({ prefs, onChange, onClose }: Props) {
             },
           ]}
         >
-          <AppText style={[s.infoBtnText, { color: colors.white }]}>Set Custom Reminders</AppText>
+          <AppText style={[s.infoBtnText, { color: colors.brand.onPrimary }]}>Set Custom Reminders</AppText>
           <Ionicons name="arrow-forward-outline" size={12} color={colors.white} style={{ marginLeft: 4 }} />
         </Pressable>
       </View>

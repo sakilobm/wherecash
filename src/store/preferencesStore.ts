@@ -11,7 +11,7 @@ export interface NotifPrefs {
   weeklyReport: boolean;
   quietHours:   boolean;
   minAlertAmount: number;
-  channels: 'push' | 'email' | 'both';
+  channels: 'push' | 'in_app' | 'both';
   smartInsights: boolean;
 }
 
