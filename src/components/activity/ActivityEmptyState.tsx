@@ -13,7 +13,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { AppText } from '@components/AppText';
 import { useTheme } from '@hooks/useTheme';
-import { Spacing, Radius } from '@constants/index';
+import { Spacing, Radius, FontFamily } from '@constants/index';
 import { triggerAppHaptic } from '@/services/hapticsService';
 
 const FEATURES: { icon: 'trending-down-outline' | 'trending-up-outline' | 'analytics-outline'; colorKey: 'expense' | 'income' | 'savings'; text: string }[] = [
@@ -28,8 +28,11 @@ export interface ActivityEmptyStateProps {
 }
 
 export function ActivityEmptyState({ isFiltered = false, onResetFilters }: ActivityEmptyStateProps) {
-  const { colors } = useTheme();
-  const accentHex = colors.brand.primary;
+  const { colors, isDark } = useTheme();
+  const accentHex = isDark ? '#A78BFA' : '#5B52E8';
+  const accentGradient: [string, string] = isDark
+    ? ['#6366F1', '#8B5CF6']
+    : ['#6C63FF', '#818CF8'];
 
   const handleReset = () => {
     triggerAppHaptic('light', 'button');
@@ -43,7 +46,7 @@ export function ActivityEmptyState({ isFiltered = false, onResetFilters }: Activ
         <Animated.View entering={FadeInDown.springify().damping(20).stiffness(140)} style={s.heroWrap}>
           <View style={[s.outerRing, { borderColor: accentHex + '28' }]} />
           <LinearGradient
-            colors={[accentHex, colors.brand.accent] as [string, string]}
+            colors={accentGradient}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 1 }}
             style={[s.iconCircle, { shadowColor: colors.black }]}
@@ -70,6 +73,8 @@ export function ActivityEmptyState({ isFiltered = false, onResetFilters }: Activ
           <Animated.View entering={FadeInDown.springify().damping(20).stiffness(140).delay(160)}>
             <Pressable
               onPress={handleReset}
+              accessibilityRole="button"
+              accessibilityLabel="Clear all filters"
               style={({ pressed }) => [
                 s.resetButton,
                 {
@@ -97,7 +102,7 @@ export function ActivityEmptyState({ isFiltered = false, onResetFilters }: Activ
       <Animated.View entering={FadeInDown.springify().damping(20).stiffness(140)} style={s.heroWrap}>
         <View style={[s.outerRing, { borderColor: accentHex + '28' }]} />
         <LinearGradient
-          colors={[accentHex, colors.brand.accent] as [string, string]}
+          colors={accentGradient}
           start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}
           style={[s.iconCircle, { shadowColor: colors.black }]}
         >
@@ -139,11 +144,11 @@ export function ActivityEmptyState({ isFiltered = false, onResetFilters }: Activ
         <Ionicons name="home-outline" size={14} color={accentHex} />
         <AppText variant="caption" color={colors.text.secondary} style={{ flex: 1 }}>
           Go to{' '}
-          <AppText variant="caption" style={{ color: accentHex, fontWeight: '700' }}>Home</AppText>
+          <AppText variant="caption" style={{ color: accentHex, fontFamily: FontFamily.bold }}>Home</AppText>
           {' '}and tap{' '}
-          <AppText variant="caption" style={{ color: colors.status.expense, fontWeight: '700' }}>Expense</AppText>
+          <AppText variant="caption" style={{ color: colors.status.expense, fontFamily: FontFamily.bold }}>Expense</AppText>
           {' '}or{' '}
-          <AppText variant="caption" style={{ color: colors.status.income, fontWeight: '700' }}>Income</AppText>
+          <AppText variant="caption" style={{ color: colors.status.income, fontFamily: FontFamily.bold }}>Income</AppText>
           {' '}to get started
         </AppText>
       </Animated.View>
@@ -152,7 +157,7 @@ export function ActivityEmptyState({ isFiltered = false, onResetFilters }: Activ
 }
 
 const s = StyleSheet.create({
-  root:        { alignItems: 'center', paddingHorizontal: Spacing['5'], paddingTop: Spacing['4'], gap: Spacing['4'] },
+  root:        { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: Spacing['5'], paddingTop: Spacing['6'], paddingBottom: Spacing['10'], gap: Spacing['4'] },
   heroWrap:    { width: 140, height: 140, alignItems: 'center', justifyContent: 'center' },
   outerRing:   { position: 'absolute', width: 118, height: 118, borderRadius: 59, borderWidth: 1.5, borderStyle: 'dashed' },
   iconCircle: {
@@ -193,7 +198,7 @@ const s = StyleSheet.create({
     }),
   },
   resetButtonText: {
-    fontWeight: '700',
+    fontFamily: FontFamily.bold,
     letterSpacing: 0.2,
   },
 });

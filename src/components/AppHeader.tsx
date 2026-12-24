@@ -5,6 +5,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { AppText } from './AppText';
 import { useTheme } from '@hooks/useTheme';
 import { Spacing, Radius } from '@constants/Dimensions';
+import { FontFamily } from '@constants/Typography';
 
 interface AppHeaderProps {
   title:        string;
@@ -24,6 +25,8 @@ interface AppHeaderProps {
   chipIcon?:    React.ComponentProps<typeof Ionicons>['name'];
   /** Small caption below the chip */
   chipCaption?: string;
+  /** Optional chip color tone (defaults to theme brand color) */
+  chipTone?:    'brand' | 'indigo';
 }
 
 export function AppHeader({
@@ -37,11 +40,20 @@ export function AppHeader({
   chipLabel,
   chipIcon,
   chipCaption,
+  chipTone = 'brand',
 }: AppHeaderProps) {
   const { colors, isDark } = useTheme();
 
   const isBrightColor = !isDark && colors.brand.primary === '#C4F135';
-  const chipTextColor = isBrightColor ? '#2E5403' : colors.brand.primary;
+  const chipBg = chipTone === 'indigo'
+    ? (isDark ? 'rgba(167,139,250,0.14)' : '#F0EEFF')
+    : colors.brand.primary + '18';
+  const chipBorder = chipTone === 'indigo'
+    ? (isDark ? 'rgba(167,139,250,0.28)' : 'rgba(91,82,232,0.18)')
+    : colors.brand.primary + '30';
+  const chipTextColor = chipTone === 'indigo'
+    ? (isDark ? '#C4B5FD' : '#4F46E5')
+    : (isBrightColor ? '#2E5403' : colors.brand.primary);
 
   const hasChip = !!chipLabel;
   const hasScreenLabel = !!screenLabel;
@@ -52,7 +64,7 @@ export function AppHeader({
         {/* Left: title + subtitle */}
         <View style={styles.titleBlock}>
           {hasScreenLabel && (
-            <AppText style={[styles.screenLabel, { color: colors.text.tertiary }]}>
+            <AppText style={[styles.screenLabel, { color: colors.text.secondary }]}>
               {screenLabel}
             </AppText>
           )}
@@ -97,14 +109,14 @@ export function AppHeader({
         {/* Right: chip or action slot */}
         {hasChip ? (
           <View style={styles.chipBlock}>
-            <View style={[styles.chip, { backgroundColor: colors.brand.primary + '18', borderColor: colors.brand.primary + '30' }]}>
+            <View style={[styles.chip, { backgroundColor: chipBg, borderColor: chipBorder }]}>
               {chipIcon && <Ionicons name={chipIcon} size={12} color={chipTextColor} />}
-              <AppText style={{ color: chipTextColor, fontWeight: '700', fontSize: 11.5 }}>
+              <AppText style={[styles.chipLabel, { color: chipTextColor }]}>
                 {chipLabel}
               </AppText>
             </View>
             {chipCaption && (
-              <AppText style={[styles.chipCaption, { color: colors.text.tertiary }]}>
+              <AppText style={[styles.chipCaption, { color: colors.text.secondary }]}>
                 {chipCaption}
               </AppText>
             )}
@@ -179,9 +191,9 @@ const styles = StyleSheet.create({
     gap:  2,
   },
   screenLabel: {
+    fontFamily: FontFamily.semiBold,
     fontSize: 11,
-    fontWeight: '600',
-    letterSpacing: 1.2,
+    letterSpacing: 1.0,
     textTransform: 'uppercase',
     marginBottom: 1,
   },
@@ -225,9 +237,15 @@ const styles = StyleSheet.create({
     borderRadius: Radius.full,
     borderWidth: 1,
   },
+  chipLabel: {
+    fontFamily: FontFamily.bold,
+    fontSize: 11.5,
+    lineHeight: 15,
+    letterSpacing: 0,
+  },
   chipCaption: {
+    fontFamily: FontFamily.medium,
     fontSize: 11,
-    fontWeight: '500',
     marginTop: 1,
   },
   accentLine: {

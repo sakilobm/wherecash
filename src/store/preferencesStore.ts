@@ -39,6 +39,7 @@ interface PreferencesState {
   autoBackupEnabled: boolean;
   autoBackupFrequency: 'daily' | 'weekly' | 'on_change';
   lastBackupTime: string | null;
+  activityDetailedView: boolean;
   setHapticLevel: (level: HapticLevel) => void;
   setHapticsEnabledOnboarding: (enabled: boolean) => void;
   setHapticsEnabledButtonTaps: (enabled: boolean) => void;
@@ -51,6 +52,7 @@ interface PreferencesState {
   setAutoBackupEnabled: (enabled: boolean) => void;
   setAutoBackupFrequency: (freq: 'daily' | 'weekly' | 'on_change') => void;
   setLastBackupTime: (time: string | null) => void;
+  toggleActivityDetailedView: () => void;
 }
 
 export const usePreferencesStore = create<PreferencesState>()(
@@ -68,6 +70,7 @@ export const usePreferencesStore = create<PreferencesState>()(
       autoBackupEnabled: true,
       autoBackupFrequency: 'daily',
       lastBackupTime: null,
+      activityDetailedView: false,
 
       setHapticLevel: (hapticLevel) => set({ hapticLevel }),
       setHapticsEnabledOnboarding: (hapticsEnabledOnboarding) => set({ hapticsEnabledOnboarding }),
@@ -81,6 +84,8 @@ export const usePreferencesStore = create<PreferencesState>()(
       setAutoBackupEnabled: (autoBackupEnabled) => set({ autoBackupEnabled }),
       setAutoBackupFrequency: (autoBackupFrequency) => set({ autoBackupFrequency }),
       setLastBackupTime: (lastBackupTime) => set({ lastBackupTime }),
+      toggleActivityDetailedView: () =>
+        set((state) => ({ activityDetailedView: !state.activityDetailedView })),
     }),
     {
       name: 'wc-preferences',

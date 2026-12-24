@@ -12,8 +12,9 @@ import { View, StyleSheet, TextInput, Pressable, Platform } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { AppText } from '@components/AppText';
 import { useTheme } from '@hooks/useTheme';
-import { Spacing, Radius, Typography } from '@constants/index';
+import { Spacing, Radius, Typography, FontFamily } from '@constants/index';
 import { triggerAppHaptic } from '@/services/hapticsService';
+import { usePreferencesStore } from '@store/preferencesStore';
 
 export interface ActivityStickyHeaderProps {
   searchQuery: string;
@@ -36,21 +37,24 @@ export const ActivityStickyHeader = React.memo(function ActivityStickyHeader({
 }: ActivityStickyHeaderProps) {
   const { colors, isDark } = useTheme();
   const [isSearchFocused, setIsSearchFocused] = useState(false);
+  const detailedView = usePreferencesStore((s) => s.activityDetailedView);
+  const toggleDetailedView = usePreferencesStore((s) => s.toggleActivityDetailedView);
 
   const handleFilterPress = () => {
     triggerAppHaptic('light', 'button');
     onOpenFilters();
   };
 
-  const cardBg = isDark ? colors.background.secondary : colors.background.card;
-  const cardBorder = isDark ? colors.glass.border : colors.glass.borderStrong;
-  const searchBorder = isSearchFocused ? colors.brand.primary : cardBorder;
-  const filterBg = hasActiveFilters ? colors.brand.primary : cardBg;
-  const filterBorder = hasActiveFilters ? colors.brand.primary : cardBorder;
-  const filterIconColor = hasActiveFilters ? colors.white : colors.text.secondary;
+  const cardBg = isDark ? 'rgba(22, 27, 45, 0.86)' : 'rgba(255, 255, 255, 0.88)';
+  const cardBorder = isDark ? 'rgba(148, 163, 184, 0.16)' : 'rgba(91, 82, 232, 0.10)';
+  const activeAccent = isDark ? '#A78BFA' : '#5B52E8';
+  const searchBorder = isSearchFocused ? activeAccent : cardBorder;
+  const filterBg = hasActiveFilters ? activeAccent : cardBg;
+  const filterBorder = hasActiveFilters ? activeAccent : cardBorder;
+  const filterIconColor = hasActiveFilters ? '#FFFFFF' : colors.text.secondary;
 
   return (
-    <View style={[s.root, { backgroundColor: colors.background.primary }]}>
+    <View style={[s.root, { backgroundColor: isDark ? 'rgba(13, 18, 36, 0.82)' : 'rgba(243, 244, 253, 0.84)' }]}>
       {/* ── Main Sticky Row: Search (Main) + Filter Button (Side) ── */}
       <View style={s.mainRow}>
         {/* Main Search Input */}
@@ -68,12 +72,12 @@ export const ActivityStickyHeader = React.memo(function ActivityStickyHeader({
           <Ionicons
             name="search-outline"
             size={17}
-            color={isSearchFocused ? colors.brand.primary : colors.text.tertiary}
+            color={isSearchFocused ? activeAccent : colors.text.secondary}
           />
           <TextInput
             style={[s.searchInput, { ...Typography.bodyMD, lineHeight: undefined, color: colors.text.primary }]}
             placeholder="Search transactions..."
-            placeholderTextColor={colors.text.tertiary}
+            placeholderTextColor={colors.text.secondary}
             value={searchQuery}
             onChangeText={onSearchChange}
             onFocus={() => setIsSearchFocused(true)}
@@ -86,12 +90,38 @@ export const ActivityStickyHeader = React.memo(function ActivityStickyHeader({
             <Ionicons
               name="close-circle"
               size={17}
-              color={colors.text.tertiary}
+              color={colors.text.secondary}
               onPress={onClearSearch}
               hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
             />
           )}
         </View>
+
+        {/* Side View Mode Toggle (Simple vs Detailed) */}
+        <Pressable
+          onPress={() => {
+            triggerAppHaptic('light', 'button');
+            toggleDetailedView();
+          }}
+          style={({ pressed }) => [
+            s.filterButton,
+            {
+              backgroundColor: detailedView ? activeAccent + (isDark ? '26' : '16') : cardBg,
+              borderColor: detailedView ? activeAccent + '60' : cardBorder,
+              opacity: pressed ? 0.8 : 1,
+              transform: [{ scale: pressed ? 0.95 : 1 }],
+            },
+          ]}
+          accessibilityLabel={detailedView ? 'Switch to simple transaction view' : 'Switch to detailed transaction view'}
+          accessibilityRole="button"
+          accessibilityState={{ selected: detailedView }}
+        >
+          <Ionicons
+            name={detailedView ? 'layers' : 'layers-outline'}
+            size={18}
+            color={detailedView ? activeAccent : colors.text.secondary}
+          />
+        </Pressable>
 
         {/* Side Filter Button */}
         <Pressable
@@ -122,28 +152,35 @@ export const ActivityStickyHeader = React.memo(function ActivityStickyHeader({
       {/* ── Active Filter Bar (Show when filters are active) ── */}
       {hasActiveFilters && (
         <View style={s.activeFilterRow}>
-          <Pressable onPress={handleFilterPress} style={s.activeBadge}>
-            <Ionicons name="funnel" size={11} color={colors.brand.primary} />
-            <AppText variant="caption" color={colors.brand.primary} style={s.activeBadgeText}>
+          <Pressable
+            onPress={handleFilterPress}
+            accessibilityRole="button"
+            accessibilityLabel={`${activeFilterCount} filters active. Tap to edit.`}
+            style={s.activeBadge}
+          >
+            <Ionicons name="funnel" size={12} color={activeAccent} />
+            <AppText variant="caption" color={activeAccent} style={s.activeBadgeText}>
               Filtered ({activeFilterCount})
             </AppText>
           </Pressable>
 
           <Pressable
             onPress={onResetFilters}
+            accessibilityRole="button"
+            accessibilityLabel="Clear all filters"
             style={({ pressed }) => [
               s.clearAllChip,
               {
-                backgroundColor: isDark ? colors.glass.background : colors.brand.primary + '10',
-                borderColor: isDark ? colors.glass.border : colors.brand.primary + '25',
+                backgroundColor: isDark ? colors.glass.background : activeAccent + '12',
+                borderColor: isDark ? colors.glass.border : activeAccent + '30',
                 opacity: pressed ? 0.75 : 1,
               },
             ]}
           >
-            <AppText variant="caption" color={colors.brand.primary} style={s.clearAllText}>
+            <AppText variant="caption" color={activeAccent} style={s.clearAllText}>
               Clear all
             </AppText>
-            <Ionicons name="close-circle" size={13} color={colors.brand.primary} />
+            <Ionicons name="close-circle" size={13} color={activeAccent} />
           </Pressable>
         </View>
       )}
@@ -208,9 +245,9 @@ const s = StyleSheet.create({
     borderColor: '#FFFFFF',
   },
   filterCountText: {
-    fontSize: 9,
-    fontWeight: '800',
-    lineHeight: 11,
+    fontSize: 10,
+    fontFamily: FontFamily.extraBold,
+    lineHeight: 12,
   },
   activeFilterRow: {
     flexDirection: 'row',
@@ -222,12 +259,12 @@ const s = StyleSheet.create({
   activeBadge: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
+    gap: 5,
     paddingVertical: 2,
   },
   activeBadgeText: {
-    fontWeight: '700',
-    fontSize: 11,
+    fontFamily: FontFamily.bold,
+    fontSize: 12,
   },
   clearAllChip: {
     flexDirection: 'row',
@@ -239,8 +276,8 @@ const s = StyleSheet.create({
     borderWidth: 1,
   },
   clearAllText: {
-    fontWeight: '600',
-    fontSize: 11,
+    fontFamily: FontFamily.semiBold,
+    fontSize: 12,
   },
   dividerLine: {
     height: StyleSheet.hairlineWidth,

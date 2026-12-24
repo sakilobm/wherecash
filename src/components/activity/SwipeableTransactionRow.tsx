@@ -86,7 +86,12 @@ export const SwipeableTransactionRow = React.memo(function SwipeableTransactionR
 
   return (
     <Animated.View onLayout={handleLayout} style={[s.wrapper, containerStyle]}>
-      <Pressable onPress={dismiss} style={[s.deleteAction, { backgroundColor: colors.status.expense }]}>
+      <Pressable
+        onPress={dismiss}
+        accessibilityRole="button"
+        accessibilityLabel="Delete transaction"
+        style={[s.deleteAction, { backgroundColor: colors.status.expense }]}
+      >
         <Ionicons name="trash-outline" size={17} color={colors.white} />
       </Pressable>
 

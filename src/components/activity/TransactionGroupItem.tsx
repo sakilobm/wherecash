@@ -13,7 +13,8 @@ import Animated, { FadeInDown } from 'react-native-reanimated';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { AppText } from '@components/AppText';
 import { SwipeableTransactionRow } from './SwipeableTransactionRow';
-import { Radius, Spacing } from '@constants/index';
+import { Radius, Spacing, FontFamily } from '@constants/index';
+import { usePreferencesStore } from '@store/preferencesStore';
 import type { Transaction } from '@store/types';
 import type { TransactionGroupHeader } from '@features/transactions/types';
 
@@ -50,6 +51,8 @@ export const TransactionGroupItem = React.memo(function TransactionGroupItem({
   onRemoveTransaction,
   runningBalances,
 }: Props) {
+  const hideBalance = usePreferencesStore((s) => s.hideBalance);
+  const detailedView = usePreferencesStore((s) => s.activityDetailedView);
   return (
     <View style={s.list}>
       <Animated.View
@@ -64,12 +67,16 @@ export const TransactionGroupItem = React.memo(function TransactionGroupItem({
               {formatDateHeader(group.date)}
             </AppText>
           </View>
-          <View style={[s.balancePill, { backgroundColor: balanceColor + '0C', borderColor: balanceColor + '28' }]}>
-            <Ionicons name={balanceIcon} size={10} color={balanceColor} />
-            <AppText style={{ color: balanceColor, fontWeight: '700', fontSize: 10.5 }}>
-              {symbol}{group.balanceAfter.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-            </AppText>
-          </View>
+          {detailedView && (
+            <View style={[s.balancePill, { backgroundColor: balanceColor + '0C', borderColor: balanceColor + '28' }]}>
+              <Ionicons name={balanceIcon} size={10} color={balanceColor} />
+              <AppText style={{ color: balanceColor, fontFamily: FontFamily.bold, fontSize: 11, fontVariant: ['tabular-nums'] }}>
+                {hideBalance
+                  ? `${symbol}••••`
+                  : `${symbol}${group.balanceAfter.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
+              </AppText>
+            </View>
+          )}
         </View>
 
         {/* Transaction card */}
@@ -119,9 +126,9 @@ const s = StyleSheet.create({
     borderRadius: 2.5,
   },
   dateText: {
+    fontFamily: FontFamily.bold,
     fontSize: 12,
-    fontWeight: '700',
-    letterSpacing: 0.3,
+    letterSpacing: 0.2,
   },
   balancePill: {
     flexDirection: 'row',

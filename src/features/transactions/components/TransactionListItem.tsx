@@ -4,8 +4,9 @@ import { triggerAppHaptic } from '@/services/hapticsService';
 import { CategoryIcon } from '@components/CategoryIcon';
 import { AppText } from '@components/AppText';
 import { AmountText } from '@components/AmountText';
-import { Spacing, Layout, Radius } from '@constants/index';
+import { Spacing, Layout, Radius, FontFamily } from '@constants/index';
 import { useTheme } from '@hooks/useTheme';
+import { usePreferencesStore } from '@store/preferencesStore';
 import { format } from 'date-fns';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useAccountStore } from '@store/accountStore';
@@ -20,6 +21,8 @@ export const TransactionListItem = memo(function TransactionListItem({
 }: TransactionListItemProps) {
   const { colors, isDark } = useTheme();
   const { symbol, format: formatCurrencyVal } = useFormatCurrency();
+  const hideBalance = usePreferencesStore((s) => s.hideBalance);
+  const detailedView = usePreferencesStore((s) => s.activityDetailedView);
   const accounts = useAccountStore((s) => s.accounts);
   const account = accounts.find((a) => a.id === transaction.accountId);
   
@@ -55,8 +58,8 @@ export const TransactionListItem = memo(function TransactionListItem({
     txSource === 'loan' ? '#3B82F6' :
     (isIncome ? colors.status.income : colors.status.expense);
 
-  const rightMeta = balanceAfter !== undefined
-    ? `${date} · Bal: ${formatCurrencyVal(balanceAfter, transaction.currency)}`
+  const rightMeta = detailedView && balanceAfter !== undefined
+    ? `${date} · Bal: ${hideBalance ? `${symbol}••••` : formatCurrencyVal(balanceAfter, transaction.currency)}`
     : date;
 
   return (
@@ -66,6 +69,8 @@ export const TransactionListItem = memo(function TransactionListItem({
         triggerAppHaptic('medium', 'button');
         onLongPress?.(transaction);
       }}
+      accessibilityRole="button"
+      accessibilityLabel={`${transaction.description}, ${date}${hideBalance ? ', amount hidden' : ''}`}
       style={({ pressed }) => [
         styles.container,
         {
@@ -90,31 +95,31 @@ export const TransactionListItem = memo(function TransactionListItem({
           </AppText>
         </View>
 
-        {/* Meta row — category + account text + source badge */}
+        {/* Meta row — Simple shows only category; Details adds account + source badge */}
         <View style={styles.metaRow}>
           {categoryLabel && (
-            <AppText variant="caption" color={colors.text.tertiary} style={styles.metaText}>
+            <AppText variant="caption" color={colors.text.secondary} style={styles.metaText}>
               {categoryLabel}
             </AppText>
           )}
-          {categoryLabel && (account || transaction.type === 'transfer') && (
-            <AppText variant="caption" color={colors.text.tertiary} style={styles.separatorText}>
+          {detailedView && categoryLabel && (account || transaction.type === 'transfer') && (
+            <AppText variant="caption" color={colors.text.secondary} style={styles.separatorText}>
               ·
             </AppText>
           )}
-          {transaction.type === 'transfer' ? (
+          {detailedView && (transaction.type === 'transfer' ? (
             (() => {
               const toAccount = transaction.toAccountId ? accounts.find((a) => a.id === transaction.toAccountId) : null;
               return (
                 <View style={styles.transferTextRow}>
                   {account && (
-                    <AppText variant="caption" style={{ color: account.color, fontWeight: '700', fontSize: 10.5 }}>
+                    <AppText variant="caption" style={{ color: account.color, fontFamily: FontFamily.bold, fontSize: 11 }}>
                       {account.name}
                     </AppText>
                   )}
-                  <Ionicons name="arrow-forward" size={9} color={colors.text.tertiary} style={{ marginHorizontal: 3 }} />
+                  <Ionicons name="arrow-forward" size={10} color={colors.text.secondary} style={{ marginHorizontal: 3 }} />
                   {toAccount && (
-                    <AppText variant="caption" style={{ color: toAccount.color, fontWeight: '700', fontSize: 10.5 }}>
+                    <AppText variant="caption" style={{ color: toAccount.color, fontFamily: FontFamily.bold, fontSize: 11 }}>
                       {toAccount.name}
                     </AppText>
                   )}
@@ -122,17 +127,17 @@ export const TransactionListItem = memo(function TransactionListItem({
               );
             })()
           ) : account ? (
-            <AppText variant="caption" style={{ color: account.color, fontWeight: '700', fontSize: 10.5 }}>
+            <AppText variant="caption" style={{ color: account.color, fontFamily: FontFamily.bold, fontSize: 11 }}>
               {account.name}
             </AppText>
-          ) : null}
+          ) : null)}
 
-          {badgeLabel && (
+          {detailedView && badgeLabel && (
             <>
-              <AppText variant="caption" color={colors.text.tertiary} style={styles.separatorText}>
+              <AppText variant="caption" color={colors.text.secondary} style={styles.separatorText}>
                 ·
               </AppText>
-              <View style={[styles.sourceBadge, { backgroundColor: badgeColor + '12' }]}>
+              <View style={[styles.sourceBadge, { backgroundColor: badgeColor + '16' }]}>
                 <AppText style={[styles.sourceBadgeText, { color: badgeColor }]}>
                   {badgeLabel}
                 </AppText>
@@ -146,18 +151,20 @@ export const TransactionListItem = memo(function TransactionListItem({
       <View style={styles.right}>
         {txSource === 'budget' || txSource === 'ledger' ? (
           <AppText variant="labelLG" color={colors.text.primary} style={styles.amountText}>
-            {symbol}{transaction.amount.toFixed(2)}
+            {hideBalance
+              ? `${symbol}••••`
+              : `${symbol}${transaction.amount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
           </AppText>
         ) : (
           <AmountText
             amount={transaction.amount}
             currency={transaction.currency}
-            type={transaction.type === 'transfer' ? 'income' : transaction.type}
+            type={transaction.type === 'income' ? 'income' : 'balance'}
             variant="labelLG"
-            showSign
+            showSign={transaction.type === 'income'}
           />
         )}
-        <AppText variant="caption" color={colors.text.tertiary} style={styles.rightMetaText}>
+        <AppText variant="caption" color={colors.text.secondary} style={styles.rightMetaText}>
           {rightMeta}
         </AppText>
       </View>

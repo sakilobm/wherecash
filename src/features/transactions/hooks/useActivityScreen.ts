@@ -80,8 +80,8 @@ export function useActivityScreen() {
   }, [groups]);
 
   const monthLabel = filters.month
-    ? format(new Date(filters.month + '-01'), 'MMMM yyyy')
-    : format(new Date(), 'MMMM yyyy');
+    ? format(new Date(filters.month + '-01'), 'MMM yyyy')
+    : format(new Date(), 'MMM yyyy');
 
   const [editingTransaction, setEditingTransaction] = useState<Transaction | null>(null);
 
