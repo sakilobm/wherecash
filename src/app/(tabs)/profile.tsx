@@ -37,6 +37,7 @@ import { EditProfileModal } from '@components/profile/EditProfileModal';
 import { formatBackupDate } from '@/utils/backupManager';
 import { ConfirmModal } from '@components/ConfirmModal';
 import { AppText } from '@components/AppText';
+import { CalmAuroraBackground } from '@components/CalmAuroraBackground';
 import { useTheme } from '@hooks/useTheme';
 import { toast } from '@store/toastStore';
 import { CURRENCY_SYMBOLS } from '@store/types';
@@ -70,6 +71,7 @@ export default function ProfileScreen() {
 
   return (
     <SafeAreaView style={[s.safeArea, { backgroundColor: colors.background.primary }]} edges={['top']}>
+      <CalmAuroraBackground idPrefix="profile" showHeroGlows />
       <ScrollView
         contentContainerStyle={[s.scroll, { paddingBottom: Layout.tabBarHeight + Spacing['8'] }]}
         showsVerticalScrollIndicator={false}

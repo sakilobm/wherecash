@@ -23,6 +23,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { AppText } from '@components/AppText';
 import { useTheme } from '@hooks/useTheme';
 import { Radius, Spacing } from '@constants/Dimensions';
+import { FontFamily } from '@constants/Typography';
 import type { LedgerTab } from '../types';
 
 // ─── Static configuration ─────────────────────────────────────────────────────
@@ -136,7 +137,7 @@ export function LedgerEmptyState({ variant }: Props) {
       >
         <Ionicons name="add-circle-outline" size={15} color={accent} />
         <AppText variant="caption" color={colors.text.secondary}>
-          <AppText variant="caption" style={{ color: accent, fontWeight: '700' }}>{cfg.hint}</AppText>
+          <AppText variant="caption" style={{ color: accent, fontFamily: FontFamily.bold }}>{cfg.hint}</AppText>
           {' '}using the button below
         </AppText>
       </Animated.View>
@@ -147,7 +148,7 @@ export function LedgerEmptyState({ variant }: Props) {
 // ─── Styles ───────────────────────────────────────────────────────────────────
 
 const s = StyleSheet.create({
-  root: { alignItems: 'center', paddingHorizontal: Spacing['5'], paddingTop: Spacing['4'], gap: Spacing['4'] },
+  root: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingTop: Spacing['6'], paddingBottom: Spacing['10'], gap: Spacing['4'] },
 
   heroWrap:  { width: 140, height: 140, alignItems: 'center', justifyContent: 'center' },
   outerRing: { position: 'absolute', width: 118, height: 118, borderRadius: 59, borderWidth: 1.5, borderStyle: 'dashed' },

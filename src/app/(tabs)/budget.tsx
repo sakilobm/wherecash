@@ -5,6 +5,7 @@ import Animated, { FadeInDown } from 'react-native-reanimated';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { AppHeader } from '@components/AppHeader';
 import { AppText } from '@components/AppText';
+import { CalmAuroraBackground } from '@components/CalmAuroraBackground';
 import { FAB } from '@components/FAB';
 import { useTheme } from '@hooks/useTheme';
 import { Spacing, Layout, Radius, FontFamily } from '@constants/index';
@@ -24,6 +25,7 @@ export default function BudgetScreen() {
 
   return (
     <SafeAreaView style={[s.safeArea, { backgroundColor: colors.background.primary }]} edges={['top']}>
+      <CalmAuroraBackground idPrefix="budget" />
       <Animated.ScrollView
         contentContainerStyle={[s.scroll, { paddingBottom: Layout.tabBarHeight + Spacing['8'] }]}
         showsVerticalScrollIndicator={false}
@@ -40,12 +42,14 @@ export default function BudgetScreen() {
           noPadding
         />
 
-        {/* 1. Hero Overview Gauge */}
-        <BudgetOverviewHero
-          summary={screen.summary}
-          hasBudgets={screen.budgets.length > 0}
-          onEditLimit={() => screen.handleSetLimit(screen.budgets[0]?.category || 'food')}
-        />
+        {/* 1. Hero Overview Gauge (hidden when no budgets/payments exist yet) */}
+        {!screen.isScreenEmpty && (
+          <BudgetOverviewHero
+            summary={screen.summary}
+            hasBudgets={screen.budgets.length > 0}
+            onEditLimit={() => screen.handleSetLimit(screen.budgets[0]?.category || 'food')}
+          />
+        )}
 
         {screen.isScreenEmpty ? (
           <BudgetEmptyState onSetBudget={() => screen.handleSetLimit(undefined)} />
@@ -142,7 +146,7 @@ export default function BudgetScreen() {
 
 const s = StyleSheet.create({
   safeArea: { flex: 1 },
-  scroll: { paddingHorizontal: Spacing['5'], paddingTop: Spacing['2'], gap: Spacing['4'] },
+  scroll: { flexGrow: 1, paddingHorizontal: Spacing['5'], paddingTop: Spacing['1'], gap: Spacing['4'] },
   contentGap: { gap: Spacing['4'] },
   tabContent: { gap: Spacing['3'] },
   categoryFilterBar: { paddingVertical: Spacing['1'], gap: Spacing['2'] },

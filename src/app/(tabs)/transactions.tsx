@@ -9,7 +9,7 @@
  */
 
 import React, { useMemo, useCallback, useState, useEffect, useRef } from 'react';
-import { FlatList, StyleSheet, RefreshControl, Platform } from 'react-native';
+import { FlatList, ScrollView, StyleSheet, RefreshControl, Platform } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useActivityScreen } from '@features/transactions/hooks/useActivityScreen';
 import { ActivityHero } from '@components/activity/ActivityHero';
@@ -19,6 +19,7 @@ import { ActivityEmptyState } from '@components/activity/ActivityEmptyState';
 import { TransactionGroupItem } from '@components/activity/TransactionGroupItem';
 import { EditTransactionSheet } from '@components/transactions/EditTransactionSheet';
 import { LoadingScreen } from '@components/LoadingScreen';
+import { CalmAuroraBackground } from '@components/CalmAuroraBackground';
 import { useTheme } from '@hooks/useTheme';
 import { useFormatCurrency } from '@hooks/useFormatCurrency';
 import { Spacing, Layout } from '@constants/index';
@@ -30,9 +31,11 @@ export default function TransactionsScreen() {
   const {
     groups, isLoading, isEmpty, refresh, removeTransaction, formatDateHeader,
     filters, setFilters, resetFilters, hasActiveFilters, activeFilterCount, isFilteredEmpty,
-    selectedAccount, summary, monthLabel, handleTransactionPress,
+    totalTxCount, selectedAccount, summary, monthLabel, handleTransactionPress,
     editingTransaction, setEditingTransaction, runningBalances,
   } = useActivityScreen();
+
+  const hasAnyTransactions = totalTxCount > 0;
 
   // Snappy local search input with 250ms debounced dispatch to avoid store thrashing
   const [searchQuery, setSearchQuery] = useState(filters.searchQuery);
@@ -80,10 +83,10 @@ export default function TransactionsScreen() {
   const dividerColor    = isDark ? colors.glass.background : colors.glass.backgroundMid;
 
   const listData = useMemo(() => {
-    const list: any[] = [
-      { id: 'hero', type: 'hero' },
-      { id: 'sticky-bar', type: 'sticky-bar' },
-    ];
+    const list: any[] = [{ id: 'hero', type: 'hero' }];
+    if (hasAnyTransactions) {
+      list.push({ id: 'sticky-bar', type: 'sticky-bar' });
+    }
     if (isEmpty) {
       list.push({ id: 'empty', type: 'empty' });
     } else {
@@ -92,12 +95,18 @@ export default function TransactionsScreen() {
       });
     }
     return list;
-  }, [groups, isEmpty]);
+  }, [groups, isEmpty, hasAnyTransactions]);
 
   const renderItem = useCallback(({ item }: { item: any }) => {
     switch (item.type) {
       case 'hero':
-        return <ActivityHero summary={summary} monthLabel={monthLabel} />;
+        return (
+          <ActivityHero
+            summary={summary}
+            monthLabel={monthLabel}
+            showSummaryCard={hasAnyTransactions}
+          />
+        );
       case 'sticky-bar':
         return (
           <ActivityStickyHeader
@@ -142,7 +151,7 @@ export default function TransactionsScreen() {
         return null;
     }
   }, [
-    summary, monthLabel, searchQuery, handleSearchChange, handleClearSearch,
+    summary, monthLabel, hasAnyTransactions, searchQuery, handleSearchChange, handleClearSearch,
     hasActiveFilters, activeFilterCount, handleOpenFilters, handleResetAllFilters,
     isFilteredEmpty, balanceColor, balanceIcon, symbol, cardBg, cardBorder,
     dividerColor, colors.text.secondary, colors.black, formatDateHeader,
@@ -153,20 +162,32 @@ export default function TransactionsScreen() {
 
   return (
     <SafeAreaView style={[s.safe, { backgroundColor: colors.background.primary }]} edges={['top']}>
-      <FlatList
-        data={listData}
-        renderItem={renderItem}
-        keyExtractor={(item) => item.id}
-        contentContainerStyle={s.scrollContainer}
-        showsVerticalScrollIndicator={false}
-        stickyHeaderIndices={[1]}
-        refreshControl={<RefreshControl refreshing={isLoading} onRefresh={refresh} tintColor={colors.brand.primary} />}
-        removeClippedSubviews={Platform.OS === 'android'}
-        initialNumToRender={5}
-        maxToRenderPerBatch={5}
-        windowSize={5}
-        updateCellsBatchingPeriod={50}
-      />
+      <CalmAuroraBackground idPrefix="activity" />
+      {!hasAnyTransactions ? (
+        <ScrollView
+          contentContainerStyle={s.scrollContainer}
+          showsVerticalScrollIndicator={false}
+          refreshControl={<RefreshControl refreshing={isLoading} onRefresh={refresh} tintColor={colors.brand.primary} />}
+        >
+          <ActivityHero summary={summary} monthLabel={monthLabel} showSummaryCard={false} />
+          <ActivityEmptyState isFiltered={false} />
+        </ScrollView>
+      ) : (
+        <FlatList
+          data={listData}
+          renderItem={renderItem}
+          keyExtractor={(item) => item.id}
+          contentContainerStyle={s.scrollContainer}
+          showsVerticalScrollIndicator={false}
+          stickyHeaderIndices={[1]}
+          refreshControl={<RefreshControl refreshing={isLoading} onRefresh={refresh} tintColor={colors.brand.primary} />}
+          removeClippedSubviews={Platform.OS === 'android'}
+          initialNumToRender={5}
+          maxToRenderPerBatch={5}
+          windowSize={5}
+          updateCellsBatchingPeriod={50}
+        />
+      )}
 
       {isFilterSheetVisible && (
         <ActivityFilterSheet
@@ -191,6 +212,7 @@ export default function TransactionsScreen() {
 const s = StyleSheet.create({
   safe: { flex: 1 },
   scrollContainer: {
+    flexGrow: 1,
     paddingTop: Spacing['1'],
     paddingBottom: Layout.tabBarHeight + Spacing['8'],
   },

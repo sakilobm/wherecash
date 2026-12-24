@@ -18,6 +18,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { AppText } from '@components/AppText';
 import { AppHeader } from '@components/AppHeader';
+import { CalmAuroraBackground } from '@components/CalmAuroraBackground';
 import { FAB } from '@components/FAB';
 import { useTheme } from '@hooks/useTheme';
 import { useFormatCurrency } from '@hooks/useFormatCurrency';
@@ -69,6 +70,7 @@ export default function LedgerScreen() {
 
   return (
     <SafeAreaView style={[s.root, { backgroundColor: colors.background.primary }]} edges={['top']}>
+      <CalmAuroraBackground idPrefix="ledger" />
 
       <Animated.ScrollView
         contentContainerStyle={[s.scroll, { paddingBottom: Layout.tabBarHeight + Spacing['20'] }]}
@@ -89,7 +91,9 @@ export default function LedgerScreen() {
           <ActivityIndicator color={colors.brand.primary} style={{ marginTop: 60 }} />
         ) : (
           <>
-            <SettleUpHero totalOwedToMe={totalOwedToMe} totalIOwe={totalIOwe} />
+            {(totalOwedToMe > 0 || totalIOwe > 0 || activeEntries.length > 0 || loans.length > 0) && (
+              <SettleUpHero totalOwedToMe={totalOwedToMe} totalIOwe={totalIOwe} />
+            )}
 
             <View style={s.segmentWrapper}>
               <SegmentedControl
@@ -278,7 +282,7 @@ export default function LedgerScreen() {
 
 const s = StyleSheet.create({
   root: { flex: 1 },
-  scroll: { paddingHorizontal: Spacing['5'], paddingTop: Spacing['2'] },
+  scroll: { flexGrow: 1, paddingHorizontal: Spacing['5'], paddingTop: Spacing['1'] },
 
   segmentWrapper: { marginBottom: Spacing['5'] },
   loansSection: { marginTop: Spacing['2'] },

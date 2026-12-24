@@ -14,8 +14,8 @@ import React, { useEffect } from 'react';
 import { View, StyleSheet, ScrollView, RefreshControl, Pressable, Platform } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
-import Svg, { Defs, RadialGradient, Stop, Rect } from 'react-native-svg';
 import Ionicons from '@expo/vector-icons/Ionicons';
+import { CalmAuroraBackground } from '@components/CalmAuroraBackground';
 import { router } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 
@@ -83,34 +83,7 @@ export default function HomeScreen() {
   return (
     <SafeAreaView style={[s.safeArea, { backgroundColor: colors.background.primary }]} edges={['top']}>
       {/* ── Calm Ambient Background Gradient + Soft Blurred Aurora Glows ── */}
-      <LinearGradient
-        colors={
-          isDark
-            ? ['#151232', '#0D1224', colors.background.primary]
-            : ['#EAE6FF', '#F3F4FD', colors.background.primary]
-        }
-        locations={[0, 0.35, 0.65]}
-        style={s.ambientBg}
-        pointerEvents="none"
-      />
-      <View pointerEvents="none" style={s.auroraOverlay}>
-        <Svg width="100%" height="100%" viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice">
-          <Defs>
-            <RadialGradient id="glowMid" cx="85%" cy="46%" r="52%">
-              <Stop offset="0%" stopColor={isDark ? '#6C63FF' : '#8B7BFF'} stopOpacity={isDark ? 0.20 : 0.16} />
-              <Stop offset="45%" stopColor={isDark ? '#6C63FF' : '#A78BFA'} stopOpacity={isDark ? 0.08 : 0.07} />
-              <Stop offset="100%" stopColor={isDark ? '#6C63FF' : '#A78BFA'} stopOpacity={0} />
-            </RadialGradient>
-            <RadialGradient id="glowBottom" cx="12%" cy="82%" r="55%">
-              <Stop offset="0%" stopColor={isDark ? '#38BDF8' : '#7DD3FC'} stopOpacity={isDark ? 0.16 : 0.18} />
-              <Stop offset="45%" stopColor={isDark ? '#38BDF8' : '#BAE6FD'} stopOpacity={isDark ? 0.06 : 0.07} />
-              <Stop offset="100%" stopColor={isDark ? '#38BDF8' : '#BAE6FD'} stopOpacity={0} />
-            </RadialGradient>
-          </Defs>
-          <Rect x="0" y="0" width="400" height="800" fill="url(#glowMid)" />
-          <Rect x="0" y="0" width="400" height="800" fill="url(#glowBottom)" />
-        </Svg>
-      </View>
+      <CalmAuroraBackground idPrefix="home" />
 
       <ScrollView
         contentContainerStyle={[s.scroll, { paddingBottom: Layout.tabBarHeight + Spacing['8'] }]}
@@ -234,20 +207,6 @@ export default function HomeScreen() {
 
 const s = StyleSheet.create({
   safeArea: { flex: 1 },
-  ambientBg: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    height: 460,
-  },
-  auroraOverlay: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-  },
   scroll: { paddingHorizontal: Spacing['5'], paddingTop: Spacing['3'] },
   header: { flexDirection: 'row', alignItems: 'center', marginBottom: Spacing['5'], gap: Spacing['2'] + 2 },
   avatar: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', overflow: 'hidden', marginRight: 2 },

@@ -14,7 +14,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { AppText } from '@components/AppText';
 import { useTheme } from '@hooks/useTheme';
-import { Spacing, Radius } from '@constants/index';
+import { Spacing, Radius, FontFamily } from '@constants/index';
 
 const FEATURES: { icon: 'pie-chart-outline' | 'bar-chart-outline' | 'notifications-outline'; colorKey: 'warning' | 'savings' | 'expense'; text: string }[] = [
   { icon: 'pie-chart-outline',     colorKey: 'warning', text: 'Set spending limits per category'   },
@@ -65,7 +65,7 @@ export function BudgetEmptyState({ onSetBudget }: { onSetBudget?: () => void }) 
             ]}
           >
             <Ionicons name="add-circle" size={15} color={colors.brand.onPrimary} />
-            <AppText style={{ color: colors.brand.onPrimary, fontWeight: '700', fontSize: 12 }}>
+            <AppText style={{ color: colors.brand.onPrimary, fontFamily: FontFamily.bold, fontSize: 12 }}>
               Set spending limits
             </AppText>
           </Pressable>
@@ -95,7 +95,7 @@ export function BudgetEmptyState({ onSetBudget }: { onSetBudget?: () => void }) 
         <Ionicons name="bulb-outline" size={14} color={accentHex} />
         <AppText variant="caption" color={colors.text.secondary} style={{ flex: 1 }}>
           Tap{' '}
-          <AppText variant="caption" style={{ color: accentHex, fontWeight: '700' }}>+ Payment</AppText>
+          <AppText variant="caption" style={{ color: accentHex, fontFamily: FontFamily.bold }}>+ Payment</AppText>
           {' '}below to schedule your first payment
         </AppText>
       </Animated.View>
@@ -104,7 +104,7 @@ export function BudgetEmptyState({ onSetBudget }: { onSetBudget?: () => void }) 
 }
 
 const s = StyleSheet.create({
-  root:        { alignItems: 'center', paddingHorizontal: Spacing['5'], paddingTop: Spacing['4'], gap: Spacing['4'] },
+  root:        { flex: 1, alignItems: 'center', justifyContent: 'center', paddingTop: Spacing['6'], paddingBottom: Spacing['10'], gap: Spacing['4'] },
   heroWrap:    { width: 140, height: 140, alignItems: 'center', justifyContent: 'center' },
   outerRing:   { position: 'absolute', width: 118, height: 118, borderRadius: 59, borderWidth: 1.5, borderStyle: 'dashed' },
   iconCircle: {
